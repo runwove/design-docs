@@ -2,14 +2,16 @@
 
 [返回总览](README.md) · Capability Specification 与 Connector Protocol 草案
 
-## 接入方式
+## 云端接入方式
+
+独立的 Runwove Local 通过本地运行时直接调用 Provider，无需设备配对。本节讨论如何为云端工作流提供推理能力。
 
 [npmx 的 CLI](https://github.com/npmx-dev/npmx.dev/blob/main/cli/src/cli.ts) 在本地启动服务，网页通过带凭据的请求访问[限定的 npm 操作](https://github.com/npmx-dev/npmx.dev/blob/main/cli/src/server.ts)。Runwove 借鉴它的启动体验。为了支持跨设备和关闭网页后继续执行，建议由 Connector 主动建立到平台的 WSS 连接。
 
 | 接法 | 使用方式 | 约束与取舍 |
 | --- | --- | --- |
 | Connector 主动连接平台 | 首期优先。用户电脑调用本地模型或自行配置的 API | 设备需要在线；云端参与转发输入和结果 |
-| 浏览器直连本地 HTTP | 临时调试和未来本地模式 | 受[本地网络访问权限](https://developer.chrome.com/blog/local-network-access)及[页面生命周期](https://developer.chrome.com/docs/web-platform/page-lifecycle-api)影响 |
+| 浏览器直连本地 HTTP | 云端网页直连本机的备选方案 | 受[本地网络访问权限](https://developer.chrome.com/blog/local-network-access)及[页面生命周期](https://developer.chrome.com/docs/web-platform/page-lifecycle-api)影响 |
 | 服务端托管用户授权 | 用户授权平台使用其模型额度 | 适合无人值守任务，需凭据托管、撤销和预算机制。可参考 [OpenRouter OAuth](https://openrouter.ai/docs/guides/overview/auth/oauth) |
 | 远程自建模型 | 通过用户控制的适配器访问远程推理服务 | 明确网络边界、认证、可用性和费用归属 |
 

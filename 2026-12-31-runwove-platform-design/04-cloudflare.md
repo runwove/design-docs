@@ -78,15 +78,9 @@ workspaces/{workspaceId}/runs/{runId}/outputs/...
 
 ## 核心库和宿主
 
-建议主项目内部使用 pnpm workspace 和 TypeScript。前端候选 Nuxt/Vue，API 候选 Hono，数据层候选 Drizzle，Schema 候选 Valibot 或 Zod，CLI 候选 citty，Cloudflare 部署使用 Wrangler。以下为逻辑拆分，首期不要求独立部署每个模块。
+开源引擎和本地宿主位于 `runwove/runwove`，官方云端应用、Cloudflare 适配器和部署配置位于 `runwove/cloud`。具体划分见[仓库边界、包职责与 CLI](../2026-12-31-runwove-repositories-and-cli/README.md)。
 
-```text
-runwove/runwove/
-├── apps/       web、api、executor、gateway
-├── packages/   core、schema、runtime、protocol、connector、providers、cli、sdk
-├── adapters/   cloudflare、node、test
-└── examples/   workflows
-```
+两个 Monorepo 建议使用 pnpm workspace 和 TypeScript。前端候选 Nuxt/Vue，API 候选 Hono，数据层候选 Drizzle，Schema 候选 Valibot 或 Zod，CLI 候选 citty，Cloudflare 部署使用 Wrangler。
 
 ```ts
 interface RuntimeAdapter {
@@ -98,7 +92,7 @@ interface RuntimeAdapter {
 }
 ```
 
-核心库不引用 Cloudflare SDK。Cloudflare 适配器实现持久化与事件等待，测试适配器模拟时钟、失败和重放。将来可增加 Node、本地离线和企业适配器。相同定义在不同宿主上应通过同一套契约测试。
+核心库不引用 Cloudflare SDK。Cloudflare 适配器实现持久化与事件等待，测试适配器模拟时钟、失败和重放。本地适配器管理本机运行状态和产物，未来可增加企业适配器。相同定义在不同宿主上应通过同一套契约测试。
 
 ## 容量与成本
 
