@@ -1,0 +1,110 @@
+# Cloudflare 部署与运行时
+
+[返回总览](README.md) · [连接器协议](03-connector.md) · [验证计划](07-validation.md)
+
+## 平台选择
+
+官方托管平台选用 Cloudflare。核心需求是按设备找到在线连接，可靠地等待模型或人工反馈，并在关闭网页后继续运行。Durable Objects 与 Workflows 分别承担连接和执行状态。
+
+| 候选 | 取舍 |
+| --- | --- |
+| Cloudflare | 可按设备寻址、空闲连接休眠、工作流等待事件。需处理运行时资源限制和平台适配 |
+| Netlify | [Server](https://docs.netlify.com/build/server/) 支持 WebSocket，[Async Workloads](https://docs.netlify.com/build/async-workloads/overview/) 支持异步任务。需额外处理跨实例连接定位和[连接时限](https://docs.netlify.com/build/server/limits/) |
+| 自建服务器 | 适合内网、原生程序、重型计算和私有化。需要团队维护数据库、队列、部署和设备路由 |
+
+## 服务边界
+
+```mermaid
+flowchart TB
+    Web[网站与作者 CLI] --> API[Workers API]
+    API --> DB[(D1)]
+    API --> Files[(R2)]
+    API --> Jobs[Queues 导入与清理]
+    Jobs --> Files
+    Jobs --> DB
+    API --> Runtime[Cloudflare Workflows]
+    Timer[Cron Triggers] --> Runtime
+    Runtime --> DB
+    Runtime --> Files
+    Runtime --> Tool[平台工具]
+    Runtime <--> Device[Durable Objects]
+    Connector[本地 Connector] <-->|WSS| Device
+    Connector --> Model[用户 AI]
+```
+
+| 服务 | 用途与约束 |
+| --- | --- |
+| [Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/) + Workers | 托管网站和 API，处理身份、发布、启动、审批与结果下载。HTTP 请求返回运行 ID |
+| [Durable Objects](https://developers.cloudflare.com/durable-objects/api/namespace/) | 按工作空间和设备 ID 定位对象，管理连接、能力清单、派发、回执及重复消息 |
+| [Workflows](https://developers.cloudflare.com/workflows/build/events-and-parameters/) | 运行通用解释器。每次执行创建实例。通过 `step.do` 记录步骤，`step.waitForEvent` 等待 AI 和人工操作，`sendEvent` 通知恢复 |
+| [D1](https://developers.cloudflare.com/d1/) | 保存可查询的业务状态。运行历史保留策略与平台实例保留期限分开 |
+| [R2](https://developers.cloudflare.com/r2/pricing/) | 存储包、提示词、素材和产物。大文件通过授权引用传递 |
+| Queues、Cron Triggers、KV | 按实际需要增加异步导入与清理、周期触发和公共目录缓存。权限与结算读取权威记录 |
+
+**只部署平台维护的通用解释器。** 作者发布的是数据。执行时读取不可变的定义和依赖锁，解析能力并运行步骤。新增工作流无需重新部署 Worker。为长时间等待的旧任务保留兼容的解释器版本和稳定步骤 ID。
+
+### 运行与故障恢复
+
+1. API 校验授权、模型特性和预算。用客户端提交的幂等键创建 D1 运行记录和可追踪的实例 ID。实例创建失败时允许按 ID 核对和补偿。
+2. 运行时根据已授权的工作空间和设备 ID 找到 Durable Object。设备连接使用[休眠 WebSocket API](https://developers.cloudflare.com/durable-objects/best-practices/websockets/)，重建对象时从持久化记录恢复路由。
+3. 每步持久化逻辑请求 ID，派发后等待特定完成事件。使用短事件名如 `ai-req-01`。结果引用先落库，再发事件。超时后先对账再决定是否补发，避免遗漏早到事件。
+4. 审稿时保存草稿版本。用户提交的审批需与当前工作空间、运行和草稿版本吻合。已失效的页面不可确认更新后的草稿。
+5. 完成后写入结果、权限及用量。网页可用事件流显示进度，重连后按运行 ID 读取最新状态。设备重连和网页重连独立处理。
+
+## 数据结构草案
+
+| 领域 | 建议实体 | 维护的事实 |
+| --- | --- | --- |
+| 身份 | `users`、`workspaces`、`members` | 用户与个人或团队空间的关系 |
+| 设备 | `devices`、`device_capabilities`、`credential_refs` | 设备归属、撤销状态、能力快照和凭据引用 |
+| 发布 | `workflows`、`workflow_versions`、`workflow_dependencies` | 作者、可见性、不可变版本、摘要和依赖 |
+| 资源 | `skills`、`tools`、`providers` | 能力说明和审核状态，首期可由内置清单提供 |
+| 运行 | `executions`、`execution_steps`、`requests`、`approvals` | 版本快照、状态、尝试、待确认事项和调用去重 |
+| 文件 | `artifacts` | 所有者、对象键、类型、大小、有效期及引用关系 |
+| 运营 | `permissions`、`usage_records`、`entitlements` | 授权、资源承担方、消耗和权益 |
+| 后续 | `stars`、`reviews`、`subscriptions`、`orders`、`payouts` | 收藏评价、订阅、授权和作者结算 |
+
+R2 路径示意。路径用于组织对象，授权由业务层独立检查。
+
+```text
+staging/{uploadId}/package.zip
+packages/{workflowId}/{version}/workflow.json
+packages/{workflowId}/{version}/workflow.lock
+packages/{workflowId}/{version}/assets/...
+workspaces/{workspaceId}/uploads/{fileId}
+workspaces/{workspaceId}/runs/{runId}/intermediate/...
+workspaces/{workspaceId}/runs/{runId}/outputs/...
+```
+
+## 核心库和宿主
+
+建议主项目内部使用 pnpm workspace 和 TypeScript。前端候选 Nuxt/Vue，API 候选 Hono，数据层候选 Drizzle，Schema 候选 Valibot 或 Zod，CLI 候选 citty，Cloudflare 部署使用 Wrangler。以下为逻辑拆分，首期不要求独立部署每个模块。
+
+```text
+runwove/runwove/
+├── apps/       web、api、executor、gateway
+├── packages/   core、schema、runtime、protocol、connector、providers、cli、sdk
+├── adapters/   cloudflare、node、test
+└── examples/   workflows
+```
+
+```ts
+interface RuntimeAdapter {
+  step<T>(id: string, action: () => Promise<T>): Promise<T>
+  sleep(id: string, durationMs: number): Promise<void>
+  waitForEvent<T>(id: string, type: string, timeoutMs: number): Promise<T>
+  dispatch(request: CapabilityRequest): Promise<{ requestId: string }>
+  readArtifact(ref: ArtifactRef): Promise<ReadableStream<Uint8Array>>
+}
+```
+
+核心库不引用 Cloudflare SDK。Cloudflare 适配器实现持久化与事件等待，测试适配器模拟时钟、失败和重放。将来可增加 Node、本地离线和企业适配器。相同定义在不同宿主上应通过同一套契约测试。
+
+## 容量与成本
+
+以下仅为 2026-12-31 讨论时的容量参考，上线前按官方文档和实测复核。
+
+- [Workers 限制](https://developers.cloudflare.com/workers/platform/limits/)包含 128 MB 内存约束。小包受限解析，大包、视频转码、原生工具和任意第三方代码另走受控计算节点或沙箱。
+- [Workflows 限制](https://developers.cloudflare.com/workflows/reference/limits/)中单次事件和非流式步骤结果上限均为 1 MiB。等待中的实例不占运行并发。免费档每步 CPU 预算较小，实际导入或执行前先压测。
+- [Workers Paid](https://developers.cloudflare.com/workers/platform/pricing/) 当时最低为每账户每月 5 美元。另按实际使用核算[工作流步骤与存储](https://developers.cloudflare.com/workflows/reference/pricing/)、[活跃连接计算](https://developers.cloudflare.com/durable-objects/platform/pricing/)、数据库、队列、对象操作和第三方服务。不能把套餐起价当作成本上限。
+- 开发先用免费额度验证。上线前记录每次成功运行的 CPU、步骤、设备消息、容量和失败重试开销，给异常使用设置告警和上限。
