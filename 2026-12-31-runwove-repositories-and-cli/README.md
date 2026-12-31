@@ -4,9 +4,11 @@
 
 [返回平台设计总览](../2026-12-31-runwove-platform-design/README.md)
 
+当前执行顺序见[本地优先架构](../2026-12-31-runwove-host-first/README.md)。Host 为 P0，Pipeline 为 P1，Hybrid 为 P2。独立的 `runwove/skills` 提供统一会话入口。云端调度和设备 Connector 延后。
+
 **Runwove Local 可以独立使用。** 用户通过 `pnpm dlx runwove` 启动本地 Web 应用，无需注册、登录、配对设备或连接 Runwove Cloud。用户主动执行 `connect` 时，才将本机选定的能力提供给云端工作流。
 
-采用开放核心模式。开源库负责定义、执行和调试工作流，官方云端复用同一套实现，提供托管、分发、协作和交易服务。这样既能让开发者将工作流嵌入自己的应用，也能让普通用户直接在本地使用。
+采用开放核心模式。开源库负责定义、执行和调试工作流，官方云端先提供注册、订阅、分发与更新，后续按需增加托管、协作和交易服务。这样既能让开发者将工作流嵌入自己的应用，也能让普通用户直接在本地使用。
 
 本次决定取代初版中把云端应用放在主仓库、仅在平台解压工作流包和将本地运行环境留到后续的规划。下列仓库可见性是目标配置，包名和命令是设计约定，不代表已经建库、发布或上线。
 
@@ -15,10 +17,13 @@
 | GitHub 仓库 | 可见性与结构 | 本地目录 | 交付内容 |
 | --- | --- | --- | --- |
 | `runwove/runwove` | 公开，Monorepo | `runwove/runwove/` | 开源框架、CLI、Connector、Runwove Local、开发文档和示例 |
+| `runwove/skills` | 公开，独立技能仓库 | `runwove/skills/` | 官方 `skills/runwove/SKILL.md`、宿主接入指引与协作约定 |
 | `runwove/cloud` | 私有，Monorepo | `runwove/cloud/` | 官方网站、云端运行服务、设备网关、市场和商业系统 |
 | `runwove/design-docs` | 私有，普通仓库 | `runwove/ai-docs/design-docs/` | 产品设计、架构决策、协议草案、商业化和阶段验证记录 |
 
 项目组根目录 `runwove/` 仅容纳子目录。两个 Monorepo 各自维护工作区、依赖、构建、测试和版本。设计记录不参与构建。稳定后的公开格式、协议和使用指南随开源仓库发布，使用者无需访问私有文档。
+
+入口技能只使用公开 CLI / MCP 契约，不复制运行时。各作者的写稿、配音等专业技能随工作流包维护。主仓库与技能仓库应能独立更新，接入前检查实际接口能力。
 
 ### 依赖方向
 
@@ -36,14 +41,14 @@
 | `runwove` | `packages/cli` | 提供同名可执行文件，解析参数，启动本地 Web 或分派子命令，统一终端输出和退出状态 |
 | `@runwove/core` | `packages/core` | 定义工作流、步骤、能力、资源引用、运行上下文及错误类型，保持宿主无关 |
 | `@runwove/schema` | `packages/schema` | 解析 YAML 和 JSON，检查格式版本、字段类型与引用，生成规范化定义和可定位的错误 |
-| `@runwove/runtime` | `packages/runtime` | 解释工作流，处理步骤顺序、数据传递、子流程、等待、重试和取消，定义宿主适配接口 |
-| `@runwove/runtime-local` | `packages/runtime-local` | 实现本地运行时，加载本地包和资源，管理本地状态、审批与产物，调度本机 Provider 和工具 |
+| `@runwove/runtime` | `packages/runtime` | 先处理会话任务领取、提交、检查点与恢复；再支持步骤编排、子流程、重试和取消 |
+| `@runwove/runtime-local` | `packages/runtime-local` | 实现本地运行时，管理包安装和环境预检，保存本地项目、阶段、审批与产物，调度本机 Provider 和工具 |
 | `@runwove/sdk` | `packages/sdk` | 面向作者和集成开发者提供工作流、Skill、工具的定义与测试接口，例如 `defineWorkflow` |
 | `@runwove/protocol` | `packages/protocol` | 定义设备注册、能力上报、调用、回执、取消、重连和版本协商的消息格式 |
 | `@runwove/connector` | `packages/connector` | 建立设备连接，校验本地授权，调用允许的能力并回传结果。设备端无需接收整份云端工作流 |
-| `@runwove/client` | `packages/client` | 封装平台 HTTP API，包括认证、工作流发布与查询、启动运行和读取状态，供 CLI 和第三方应用调用 |
+| `@runwove/client` | `packages/client` | 封装平台 HTTP API，包括认证、订阅同步、版本下载与发布，后续支持托管运行和读取状态，供 CLI 和第三方应用调用 |
 | `@runwove/ui` | `packages/ui` | 提供通用表单、参数编辑、进度、人工审批和结果展示组件，供本地与云端复用 |
-| `@runwove/mcp` | `packages/mcp` | 将 MCP 工具映射为受控能力，也支持将选定工作流暴露为 MCP 工具 |
+| `@runwove/mcp` | `packages/mcp` | 优先向工作台暴露查找、准备、运行、交回结果和恢复操作；后续将外部 MCP 工具映射为受控能力 |
 | `@runwove/provider-openai` | `providers/openai` | 适配 OpenAI 兼容接口，支持配置服务地址、凭据和模型，转换请求与响应 |
 | `@runwove/provider-ollama` | `providers/ollama` | 发现和调用用户配置的 Ollama 模型，映射模型特性和结果 |
 | `@runwove/provider-anthropic` | `providers/anthropic` | 适配 Anthropic 模型接口，转换消息、工具调用和用量数据 |
@@ -55,6 +60,8 @@
 **SDK 和 Client 的选择**：在自己的程序中定义工作流用 SDK，嵌入执行用 Runtime，调用已部署平台的服务用 Client。编写或执行纯本地工作流不要求初始化 Client。
 
 ## 3. 闭源仓库 `runwove/cloud`
+
+首期优先完成订阅、注册中心和下载所需的 Web、API、认证、版本与存储。以下是目标模块，设备网关、云端执行和商业化服务按需启用。
 
 | 包或应用 | 建议目录 | 职责 |
 | --- | --- | --- |
@@ -78,20 +85,23 @@
 
 ## 4. CLI 命令规划
 
-统一入口为 npm 包 `runwove`。下表描述发布后的目标体验，示例使用 `pnpm dlx`。首轮包含默认启动和下列七个子命令。
+统一入口为 npm 包 `runwove`。下表描述发布后的目标体验，示例使用 `pnpm dlx`。首期重点验证本地运行、打包与 MCP 协作，`connect` 留给后续托管调度。
 
 | 命令 | 行为和可见结果 | 需要连接平台 |
 | --- | --- | --- |
 | `pnpm dlx runwove` | 启动本地服务，输出浏览器访问地址，进入 Runwove Local。可导入工作流、配置模型并执行 | 否 |
+| `pnpm dlx runwove mcp` | 启动本地 MCP Server，供工作台查找、准备和继续工作流 | 否，订阅同步与下载按需联网 |
 | `pnpm dlx runwove connect` | 启动 Connector，显示配对入口，用户授权后上报所选能力并保持连接 | 是，目标设备网关 |
-| `pnpm dlx runwove init` | 在本地初始化工作流项目，生成 `workflow.yaml` 和示例输入 | 否 |
+| `pnpm dlx runwove init` | 在本地初始化工作流项目，Host 模板生成 `runwove.yaml` 和 `WORKFLOW.md` | 否 |
 | `pnpm dlx runwove dev` | 对当前工作流项目启动开发调试环境，查看步骤输入输出、日志和校验错误 | 否 |
-| `pnpm dlx runwove run workflow.yaml` | 从终端执行指定工作流，显示结果或产物位置，无需打开 Web 页面 | 否 |
+| `pnpm dlx runwove run runwove.yaml` | 执行指定清单，需要会话时返回待接手任务。单文件 Pipeline 也可用 `run workflow.yaml` | 否 |
 | `pnpm dlx runwove validate` | 校验当前项目的定义、输入输出、能力声明与本地引用，报告文件和字段，不触发推理 | 否 |
 | `pnpm dlx runwove pack` | 校验并打包当前项目，输出可分发的 ZIP，排除凭据、历史和临时产物 | 否 |
 | `pnpm dlx runwove publish` | 通过 Client 向目标注册中心提交校验后的版本，返回版本标识和分享链接 | 是，目标注册中心 |
 
 ### 使用路径
+
+- **工作台用户**：安装一次 Runwove Skill，在会话点名工作流。Skill 经 CLI 或 MCP 调用 Local。运行本地包无需 `connect`。
 
 - **使用者**：在任意目录执行无参数命令即可打开本地应用，不要求已有项目。选择 YAML 或 ZIP，配置模型，运行、审阅并下载产物。
 - **作者**：`init → dev → validate → run → pack` 都能在本地完成。需要分享时再执行 `publish`。发布不自动开启设备连接。
@@ -99,26 +109,28 @@
 
 “无需连接平台”指不依赖 Runwove Cloud 账号或服务。首次通过 `pnpm dlx` 获取包、访问远程模型和调用网络工具仍可能需要联网。若要完全离线，需提前准备 CLI、模型、依赖和资源。
 
-早期草案提到的 `test` 命令、其他注册中心的配置参数、非交互输入和退出码细节留待 CLI 规范确定。工作流测试能力可以先由 SDK 和样例提供。
+自动安装工作台集成的 `install codex`、`install workbuddy`、`agents` 以及早期草案提到的 `test` 命令、其他注册中心的配置参数、非交互输入和退出码细节留待 CLI 规范确定。工作流测试能力可以先由 SDK 和样例提供。
 
 ## 5. 本地与云端的执行边界
+
+下表右列仅指后续托管执行。仅同步订阅和下载时，Cloud 不参与步骤执行。
 
 | 任务 | Runwove Local | Runwove Cloud |
 | --- | --- | --- |
 | 加载工作流 | 本地运行时读取 YAML 或安全展开 ZIP | 注册中心在发布时校验并展开，执行时加载固定版本 |
 | 解释步骤 | 开源引擎 + 本地适配器 | 同一开源引擎 + 私有 Cloudflare 适配器 |
-| 使用用户模型 | 直接调用本机配置的 Provider | 网关向 Connector 发送单次授权请求，设备调用 Provider |
+| 使用用户模型 | Host 复用当前会话，外部能力按需调用 Provider | 网关向 Connector 发送单次授权请求，设备调用 Provider |
 | 运行状态与产物 | 由本地服务管理 | 由工作流实例、D1 和 R2 管理 |
 | 身份与权限 | 本机用户控制模型、工具和文件访问范围 | 工作空间授权、设备端再次检查、配额与审计 |
 
-两种导入路径均遵守[文件与代码隔离规则](../2026-12-31-runwove-platform-design/05-trust.md)。`connect` 模式下的 Connector 不负责解压、解析或运行云端工作流包。本地模式只在用户主动选择导入时读取文件。两种模式都不默认执行包内任意代码。
+两种导入路径均遵守[文件与代码隔离规则](../2026-12-31-runwove-platform-design/05-trust.md)。`connect` 模式下的 Connector 不负责解压、解析或运行云端工作流包。Local 在用户导入或执行已订阅版本时校验并加载包。两种模式都不默认执行包内任意代码。
 
 ## 6. 验证边界
 
 1. 单独克隆公开仓库，在没有私有依赖、云端密钥和平台账户的环境完成安装、测试与构建。
 2. 用预装 CLI、本地模型和自包含示例，在无法访问 Runwove Cloud 时启动本地 Web，导入 YAML 和等价 ZIP，确认两条路径都能生成并导出结果。
-3. 用同一份样例与固定模拟模型，在本地及云端运行，比较步骤顺序、审批状态、输出结构和错误码。
-4. 只执行 `connect` 时，验证云端可派发已授权推理请求，设备不会下载完整工作流包。撤销配对后不再接受新任务。
+3. 验证 Host 项目退出会话后可继续。托管执行上线后，用同一份样例与固定模拟模型，在本地及云端运行，比较步骤顺序、审批状态、输出结构和错误码。
+4. 设备网关上线后，只执行 `connect` 时，验证云端可派发已授权推理请求，设备不会下载完整工作流包。撤销配对后不再接受新任务。
 5. 检查 `pack` 的文件清单及公开发布清单，确保它们分别排除用户凭据和私有工作区包。
 
 开源许可证、商标规则、工作流作者授权和云端服务条款需要分别确定。各模块属于目标规划，首期可以按实际需要逐步拆包。

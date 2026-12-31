@@ -1,21 +1,21 @@
-# 能力与连接器
+# 云端调度扩展：能力与连接器
 
 [返回总览](README.md) · Capability Specification 与 Connector Protocol 草案
 
 ## 云端接入方式
 
-独立的 Runwove Local 通过本地运行时直接调用 Provider，无需设备配对。本节讨论如何为云端工作流提供推理能力。
+首期采用[工作台协作](../2026-12-31-runwove-host-first/workbench.md)。当前会话可承担智能任务，Local 也可直接调用配置的 Provider。下面仅描述未来由云端发起的调用，无需为运行本地工作流启动 Connector。
 
 [npmx 的 CLI](https://github.com/npmx-dev/npmx.dev/blob/main/cli/src/cli.ts) 在本地启动服务，网页通过带凭据的请求访问[限定的 npm 操作](https://github.com/npmx-dev/npmx.dev/blob/main/cli/src/server.ts)。Runwove 借鉴它的启动体验。为了支持跨设备和关闭网页后继续执行，建议由 Connector 主动建立到平台的 WSS 连接。
 
 | 接法 | 使用方式 | 约束与取舍 |
 | --- | --- | --- |
-| Connector 主动连接平台 | 首期优先。用户电脑调用本地模型或自行配置的 API | 设备需要在线；云端参与转发输入和结果 |
+| Connector 主动连接平台 | 可选云端方案。用户电脑调用本地模型或自行配置的 API | 设备需要在线；云端参与转发输入和结果 |
 | 浏览器直连本地 HTTP | 云端网页直连本机的备选方案 | 受[本地网络访问权限](https://developer.chrome.com/blog/local-network-access)及[页面生命周期](https://developer.chrome.com/docs/web-platform/page-lifecycle-api)影响 |
 | 服务端托管用户授权 | 用户授权平台使用其模型额度 | 适合无人值守任务，需凭据托管、撤销和预算机制。可参考 [OpenRouter OAuth](https://openrouter.ai/docs/guides/overview/auth/oauth) |
 | 远程自建模型 | 通过用户控制的适配器访问远程推理服务 | 明确网络边界、认证、可用性和费用归属 |
 
-## 首次使用
+## 首次配对云端设备
 
 目标命令为 `pnpm dlx runwove connect`，目前仅为交互设计。建议采用类似 [OAuth 设备授权流程](https://www.rfc-editor.org/rfc/rfc8628.html) 的配对方式。
 
@@ -47,7 +47,7 @@
 
 每类能力另定义请求和响应 Schema、权限、超时、是否支持流式输出与取消、用量统计和副作用。平台依据工作空间、权限、在线状态、特性和用户选择筛选设备。找不到兼容实现时，执行前说明缺口。
 
-**模型和 Agent 分开。** 模型提供 `generate`，输出文本、结构化结果或工具调用建议。Agent 的 `execute` 可能访问文件和工具，必须单独声明并授权。首期建议先接一个可控的本地模型，如 [Ollama](https://docs.ollama.com/api/chat)，再增加兼容 API。Codex、Claude Code、MCP 服务和其他本地能力需要分别验证接口、账号授权及隔离方式。个人订阅是否能用于第三方任务不能预设。
+**模型和 Agent 分开。** 模型提供 `generate`，输出文本、结构化结果或工具调用建议。Agent 的 `execute` 可能访问文件和工具，必须单独声明并授权。Connector 原型可先接一个可控的本地模型，如 [Ollama](https://docs.ollama.com/api/chat)，再增加兼容 API。Codex、Claude Code、MCP 服务和其他本地能力需要分别验证接口、账号授权及隔离方式。个人订阅是否能用于第三方任务不能预设。
 
 ## 从请求到恢复
 
@@ -103,4 +103,4 @@ sequenceDiagram
 
 ## 连接器的边界
 
-首期仅开放用户显式选择的推理能力。Connector 不解释 YAML，不解压 ZIP，不接收通用 shell 指令。后续允许扩展文件、Git、FFmpeg 或本地 MCP 时，以单独插件注册能力，设备侧独立检查授权。平台公共计算节点可以复用协议，但身份、队列和数据范围必须与个人设备隔离。
+Connector 的首版只开放用户显式选择的推理能力。Connector 不解释 YAML，不解压 ZIP，不接收通用 shell 指令。后续允许扩展文件、Git、FFmpeg 或本地 MCP 时，以单独插件注册能力，设备侧独立检查授权。平台公共计算节点可以复用协议，但身份、队列和数据范围必须与个人设备隔离。

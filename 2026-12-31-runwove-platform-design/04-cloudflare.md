@@ -4,7 +4,9 @@
 
 ## 平台选择
 
-官方托管平台选用 Cloudflare。核心需求是按设备找到在线连接，可靠地等待模型或人工反馈，并在关闭网页后继续运行。Durable Objects 与 Workflows 分别承担连接和执行状态。
+官方平台选用 Cloudflare。按[本地优先架构](../2026-12-31-runwove-host-first/README.md)，首期用 Workers 提供目录与订阅 API，D1 保存授权及版本，R2 分发包。用户在本机执行和保存产物。
+
+后续托管执行的核心需求是按设备找到在线连接，可靠地等待模型或人工反馈，并在关闭网页后继续运行。Durable Objects 与 Workflows 分别承担连接和执行状态。
 
 | 候选 | 取舍 |
 | --- | --- |
@@ -12,11 +14,15 @@
 | Netlify | [Server](https://docs.netlify.com/build/server/) 支持 WebSocket，[Async Workloads](https://docs.netlify.com/build/async-workloads/overview/) 支持异步任务。需额外处理跨实例连接定位和[连接时限](https://docs.netlify.com/build/server/limits/) |
 | 自建服务器 | 适合内网、原生程序、重型计算和私有化。需要团队维护数据库、队列、部署和设备路由 |
 
-## 服务边界
+## 目标服务边界（含后续托管执行）
+
+下图中从 Runtime 开始的调度、设备连接、队列与定时器按需启用。首期本地订阅调用只需访问 API 和获授权的包资源。
 
 ```mermaid
 flowchart TB
     Web[网站与作者 CLI] --> API[Workers API]
+    Local[Runwove Local] -->|订阅与下载| API
+    Local --> Project[本地项目与产物]
     API --> DB[(D1)]
     API --> Files[(R2)]
     API --> Jobs[Queues 导入与清理]
@@ -41,9 +47,9 @@ flowchart TB
 | [R2](https://developers.cloudflare.com/r2/pricing/) | 存储包、提示词、素材和产物。大文件通过授权引用传递 |
 | Queues、Cron Triggers、KV | 按实际需要增加异步导入与清理、周期触发和公共目录缓存。权限与结算读取权威记录 |
 
-**只部署平台维护的通用解释器。** 作者发布的是数据。执行时读取不可变的定义和依赖锁，解析能力并运行步骤。新增工作流无需重新部署 Worker。为长时间等待的旧任务保留兼容的解释器版本和稳定步骤 ID。
+**托管执行只部署平台维护的通用解释器。** 作者发布的工具脚本不会在注册中心或 Worker 中执行。执行时读取不可变的定义和依赖锁，解析能力并运行步骤。新增工作流无需重新部署 Worker。为长时间等待的旧任务保留兼容的解释器版本和稳定步骤 ID。
 
-### 运行与故障恢复
+### 后续托管运行与故障恢复
 
 1. API 校验授权、模型特性和预算。用客户端提交的幂等键创建 D1 运行记录和可追踪的实例 ID。实例创建失败时允许按 ID 核对和补偿。
 2. 运行时根据已授权的工作空间和设备 ID 找到 Durable Object。设备连接使用[休眠 WebSocket API](https://developers.cloudflare.com/durable-objects/best-practices/websockets/)，重建对象时从持久化记录恢复路由。
@@ -92,7 +98,7 @@ interface RuntimeAdapter {
 }
 ```
 
-核心库不引用 Cloudflare SDK。Cloudflare 适配器实现持久化与事件等待，测试适配器模拟时钟、失败和重放。本地适配器管理本机运行状态和产物，未来可增加企业适配器。相同定义在不同宿主上应通过同一套契约测试。
+该接口面向托管编排。Host 的本地检查点和产物清单保存在用户项目中。核心库不引用 Cloudflare SDK。Cloudflare 适配器实现持久化与事件等待，测试适配器模拟时钟、失败和重放。本地适配器管理本机运行状态和产物，未来可增加企业适配器。相同定义在不同宿主上应通过同一套契约测试。
 
 ## 容量与成本
 

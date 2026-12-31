@@ -1,0 +1,197 @@
+# 工作流包规范 v1 草案
+
+[架构总览](README.md) · [会话协作](workbench.md) · [Pipeline 示例](../2026-12-31-runwove-platform-design/02-workflow.md)
+
+工作流是可安装、可版本化、具有输入与交付约定的工作方法。作者负责说明运行所需的环境、用户要提供的内容、执行方式及预期结果。使用者决定安装到哪里、使用哪些服务和允许访问哪些资源。
+
+## 文件约定
+
+```text
+video-production/
+├── runwove.yaml             # Local 读取的包清单
+├── WORKFLOW.md              # Host 读取的协作指引
+├── README.md                # 用户说明、外部服务和费用
+├── LICENSE
+├── skills/
+│   ├── writing/SKILL.md
+│   └── narration/SKILL.md
+├── tools/render.ts          # 经过授权的本地工具
+├── templates/分镜.md
+├── assets/
+├── package.json
+├── pnpm-lock.yaml           # 工具依赖锁
+└── workflow.lock            # 引用其他工作流时生成
+```
+
+以目录开发，也可以打成标准 ZIP，根目录直接包含一个 `runwove.yaml`。包内路径相对清单解析。`WORKFLOW.md` 描述阶段、完成条件、用户介入和返工方式。`SKILL.md` 描述当前阶段用到的专业做法。官方 Runwove Skill 单独安装，不复制到每个工作流里。
+
+## 示例：视频制作
+
+下例演示清单字段，引用的文件由作者提供。示例使用已激活的个人音色进行配音，创建新克隆音色应有独立的素材授权、配置和付费确认。
+
+```yaml
+schemaVersion: 1
+name: video-production
+version: 1.0.0
+title: 视频制作工作流
+description: 在当前工作台完成写稿、试音、审片和交付
+license: MIT
+runtime:
+  mode: host
+entry: ./WORKFLOW.md
+
+environment:
+  node: ">=24"
+  packageManager: pnpm@12.14.0
+  tools:
+    - { name: ffmpeg, required: true, stage: render }
+    - { name: ffprobe, required: true, stage: render }
+dependencies:
+  packages:
+    manifest: ./package.json
+    lockfile: ./pnpm-lock.yaml
+
+skills:
+  writing: ./skills/writing/SKILL.md
+  narration: ./skills/narration/SKILL.md
+tools:
+  render:
+    entry: ./tools/render.ts
+    runtime: node
+
+config:
+  creatorName:
+    type: string
+    scope: user
+    title: 创作者名称
+    required: false
+  voiceProvider:
+    type: string
+    scope: project
+    title: 配音方式
+    enum: [minimax, none]
+    default: minimax
+  minimaxApiKey:
+    type: secret
+    scope: user
+    title: MiniMax 配音 API Key
+    description: 按量计费的语音合成凭据，只用于已授权的配音调用
+    requiredWhen: { voiceProvider: minimax }
+    stage: narration
+    env: MINIMAX_VOICE_API_KEY
+  voiceId:
+    type: string
+    scope: project
+    title: 已激活的音色 ID
+    requiredWhen: { voiceProvider: minimax }
+    stage: narration
+    env: MINIMAX_VOICE_ID
+  voiceModel:
+    type: string
+    scope: workflow
+    title: 配音模型
+    default: speech-2.8-hd
+    env: AI_VOICE_MODEL
+  voiceSpeed:
+    type: number
+    scope: workflow
+    title: 配音语速
+    default: 1.2
+    env: AI_VOICE_SPEED
+  outputDirectory:
+    type: directory
+    scope: project
+    title: 视频输出目录
+    required: false
+
+inputs:
+  topic: { type: string, title: 视频主题, required: true }
+  material: { type: string, title: 参考素材, required: false }
+permissions:
+  filesystem:
+    read: [user-selected, project]
+    write: [project]
+  tools: [render]
+  providers: [minimax]
+artifacts:
+  script: { type: markdown, title: 视频文稿 }
+  storyboard: { type: markdown, title: 分镜 }
+  voicePreview: { type: audio, title: 配音试听, required: false }
+  cover: { type: image, title: 封面 }
+  preview: { type: video, title: 审片预览 }
+  final: { type: video, title: 成片 }
+  project: { type: archive, title: 项目文件 }
+outputs:
+  video: { type: file, artifact: final }
+  archive: { type: file, artifact: project }
+```
+
+对应的 `WORKFLOW.md` 由作者用自然语言编写。下面是与清单配套的节选。
+
+```markdown
+# 视频制作
+
+## script
+根据 topic 和已有素材，用 writing 技能整理文稿。把文稿展示在会话里，
+确认后再做分镜。信息不足时先向用户核实。
+
+## storyboard
+提供分镜总览，标出缺失素材，确认后再进入配音。
+
+## narration
+关闭配音时跳过本阶段。选择 MiniMax 时检查凭据和音色状态，
+说明试音范围与预计费用。获准后只试第一段，在当前会话交付 voicePreview。
+用户认可音色且批准整片费用后，再处理余下部分。
+
+## render
+检查 FFmpeg 和 FFprobe，调用获准的 render 工具。展示封面和审片预览。
+确认后交付 final 和 project。修改文稿时先列出受影响的音频和画面。
+公开投稿另行授权。
+```
+
+阶段 ID 供界面、配置和进度记录引用。此处采用稳定的二级标题作为 Host 指引约定。自然语言不具备权限控制能力。安装、付费、文件访问和发布检查由实际执行端落实。
+
+## 字段与校验
+
+| 字段 | 规则 |
+| --- | --- |
+| `schemaVersion`、`name` | 必填。规范版本和内容版本分离。命名空间由发布者登录身份确定 |
+| `version`、`title`、`description`、`license` | 本地开发时可选，公开发布前补齐。`author`、`icon`、`tags` 为展示元数据 |
+| `runtime.mode` | 包清单必填，取 `host`、`pipeline` 或 `hybrid`。宿主不支持时应提示缺少的能力 |
+| `entry` / `steps` | Host 必须提供包内 Markdown 入口。Pipeline 以步骤为准。Hybrid 通过显式 `host.task` 指向局部指引。避免同一执行有两套控制逻辑 |
+| `environment`、`dependencies.packages` | 系统工具、运行时、包管理器、安装所需清单与锁文件。指定阶段时允许延后检查 |
+| `dependencies.workflows` | 包内相对路径或精确版本，递归解析后写入 `workflow.lock`，拒绝循环和越界引用 |
+| `skills`、`tools`、`resources` | 按别名映射包内技能、可执行工具和静态资源。内容与执行权限分开 |
+| `config`、`inputs` | 作者声明长期配置与本次输入。工作台可以从对话提取输入，Local 验证后再用 |
+| `requires`、`permissions` | 声明能力特性和最大请求范围。已知内置步骤可推导基础能力，额外授权必须明确列出 |
+| `artifacts`、`outputs` | 前者列出过程中会交付和审阅的文件或内容，后者是调用方可依赖的稳定结果。输出引用须存在且类型兼容 |
+| `limits`、`onError`、`ui` | 可选，分别描述预算、失败策略和呈现偏好。不得放宽宿主限制 |
+
+简单 Pipeline 可直接用一个 YAML 或等价 JSON 文件，含 `steps` 且无 `entry` 时可推断模式。对早期 `workflow.yaml` 使用单文件读取方式。单文件的依赖别名规范化为 `dependencies.workflows`。多文件包只认根清单，避免双入口。Markdown 单文件转单次 AI 任务、TypeScript SDK 编译和 Git 依赖留待后续讨论。
+
+### 配置生命周期
+
+| 声明 | 范围 | 示例 |
+| --- | --- | --- |
+| `config` + `scope: user` | 个人配置，跨包复用需要逐包授权 | 服务凭据引用、创作者名称 |
+| `config` + `scope: workflow` | 该用户对这个工作流的长期偏好 | 语速、配音模型 |
+| `config` + `scope: project` | 某一个创作项目 | 画幅、输出目录、使用的音色 |
+| `inputs` | 单次运行 | 视频主题、本次修改要求 |
+
+- 每个配置项声明类型、作用域和用户可读标题。支持 `description`、`default`、`enum`、范围校验、`required` 和 `requiredWhen`。未指定必填规则时默认可选，条件必填与无条件必填不能同时声明。
+- 条件示例表示 `voiceProvider` 等于 `minimax` 时，该项在 `narration` 阶段必填。条件只读取已解析的普通配置，拒绝未知字段、循环条件和脚本表达式。启动时可预告后续缺项，只阻塞当前依赖它的阶段。
+- 普通类型可使用 `string`、`number`、`integer`、`boolean`、`array`、`object`。文件和目录由用户选择。`secret`、`credential`、`provider` 分别表示本地密钥、授权凭据引用和服务绑定。
+- 选择明确值后依次考虑本次授权的覆盖值、对应作用域已保存的值和作者默认值。秘密值禁止静态默认值、模板插值和回显。`env` 只指定获准工具调用时的变量名，不赋予脚本读取全局环境或整个配置文件的权利。
+- 优先通过可信 Provider 代理访问 MiniMax。若工具必须直接读取密钥，应在授权前说明具体工具、版本及用途。密钥仅经本地安全入口填写，不进入模型上下文、配置快照、日志、工作流 ZIP 和项目备份。已配置与授权可用分别判断。
+
+## 安装与升级
+
+1. **解析来源**。按作者、包名、固定版本和摘要命中缓存。订阅下载需有效授权。校验来源与注册中心摘要，用户自行导入的包显式标注来源。
+2. **安全暂存**。下载后检查路径、数量、类型和展开体积，再安全解压。读取清单不运行脚本。校验入口、引用、锁文件和权限。详见[安全边界](../2026-12-31-runwove-platform-design/05-trust.md)。
+3. **预检环境**。识别已满足项、可隔离安装项、需用户处理的系统工具、可推迟的服务配置。展示安装来源、版本、磁盘影响、脚本及权限。缺 FFmpeg 时可先完成文稿。
+4. **受控安装**。确认后按锁文件准备包专属环境，默认禁用任意安装钩子。系统级变更、需要额外授权的脚本分别确认。无法限制权限时停止该操作，禁止让模型直接执行来自包的任意安装命令。
+5. **激活与回滚**。验证运行环境后再切换版本。失败保留旧版及项目。升级前展示新增权限、依赖和配置差异，凭据不可自动转授。安装成功不代表用户批准试音、整片配音或发布。
+
+### 产物和输出
+
+每个输出选择 `artifact` 或 `value` 之一。Host 在交付前检查要求的产物和审阅状态。流程中间产物也要在会话中展示。支持文本、Markdown、图片、音频、视频、压缩包等类型，实际文件登记 ID、修订号、相对路径、MIME、所属阶段和上游输入。重做时保留原版，失效审批不得复用。消息格式见[工作台协作协议](workbench.md)。
