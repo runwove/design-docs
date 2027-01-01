@@ -2,7 +2,7 @@
 
 2026-12-31 · 已确认的产品边界与命令规划 · 实施前
 
-[返回平台设计总览](../2026-12-31-runwove-platform-design/README.md)
+[返回平台设计总览](../2026-12-31-runwove-platform-design/README.md) · [工程工具链与 npm 发布](../2027-01-01-runwove-toolchain/README.md)
 
 当前执行顺序见[本地优先架构](../2026-12-31-runwove-host-first/README.md)。Host 为 P0，Pipeline 为 P1，Hybrid 为 P2。独立的 `runwove/skills` 提供统一会话入口。云端调度和设备 Connector 延后。
 
@@ -87,7 +87,7 @@
 
 ## 4. CLI 命令规划
 
-统一入口为 npm 包 `runwove`。下表描述发布后的目标体验，示例使用 `pnpm dlx`。首期重点验证本地运行、打包与 MCP 协作，`connect` 留给后续托管调度。
+统一入口为 npm 包 `runwove`。下表描述发布后的目标体验，示例使用 `pnpm dlx`。核心操作均应能从 CLI 完成。M1 先验证 CLI 与当前会话协作，M2 增加本地 Web、MCP 与打包发布工具，M3 接通云端注册中心。`connect` 留给后续托管调度。
 
 | 命令 | 行为和可见结果 | 需要连接平台 |
 | --- | --- | --- |
@@ -96,10 +96,29 @@
 | `pnpm dlx runwove connect` | 启动 Connector，显示配对入口，用户授权后上报所选能力并保持连接 | 是，目标设备网关 |
 | `pnpm dlx runwove init` | 在本地初始化工作流项目，Host 模板生成 `runwove.yaml` 和 `WORKFLOW.md` | 否 |
 | `pnpm dlx runwove dev` | 对当前工作流项目启动开发调试环境，查看步骤输入输出、日志和校验错误 | 否 |
+| `pnpm dlx runwove install <source>` | 从目录、ZIP 或已授权的注册中心准备资源，安装前核对来源和变更计划 | 仅远程来源需要 |
+| `pnpm dlx runwove list` | 查看已安装资源、版本与可用状态 | 否 |
+| `pnpm dlx runwove doctor` | 检查工具环境、能力、授权、配置和文件完整性，区分当前阻塞与后续缺项 | 否 |
+| `pnpm dlx runwove project create flash-share` | 创建保存产物和运行记录的本地项目，首次运行时核对工作流绑定 | 否 |
+| `pnpm dlx runwove run @imba97/video-production` | 按已安装的标识启动工作流，存在歧义时由用户选择 | 否 |
+| `pnpm dlx runwove status` | 查看当前项目、运行、待审产物与阻塞原因 | 否 |
+| `pnpm dlx runwove resume flash-share` | 核对固定版本和最新修订，恢复未完成的运行 | 否，后续操作按需联网 |
+| `pnpm dlx runwove import` | 从已有工程生成工作流清单草稿，作者确认后再保存 | 否 |
 | `pnpm dlx runwove run runwove.yaml` | 执行指定清单，需要会话时返回待接手任务。单文件 Pipeline 也可用 `run workflow.yaml` | 否 |
 | `pnpm dlx runwove validate` | 校验当前项目的定义、输入输出、能力声明与本地引用，报告文件和字段，不触发推理 | 否 |
 | `pnpm dlx runwove pack` | 校验并打包当前项目，输出可分发的 ZIP，排除凭据、历史和临时产物 | 否 |
 | `pnpm dlx runwove publish` | 通过 Client 向目标注册中心提交校验后的版本，返回版本标识和分享链接 | 是，目标注册中心 |
+
+### 同一份本地状态
+
+官方 Skill 可以通过 CLI 或 MCP 访问 Local，本地 Web 使用 Local API。各入口复用运行时的依赖解析、环境诊断、授权、项目、记忆与产物服务。工作台仅能执行终端命令时，CLI 也须覆盖任务领取、回交结果、确认、取消和恢复。返回字段和冲突处理与[工作台协议](../2026-12-31-runwove-host-first/workbench.md)一致，具体参数仍需验证。项目范围见[本地项目、运行与记忆](../2027-01-01-runwove-local/README.md)。
+
+### 作者开发与导入
+
+- `init` 建立工作流源码目录，`project create` 建立使用者的创作项目。安装已经封装的目录或 ZIP 使用 `install`。
+- `import` 面向已有工程。以视频工程为例，在用户选择的目录内检查 `AGENTS.md`、`CLAUDE.md`、`.agents/skills/`、脚本入口、包清单和 README，生成环境、技能与配置声明草稿。排除密钥、素材、用户记忆和历史产物，不运行发现的脚本。此项作为后续开发辅助功能。
+- `dev` 直接读取本地源码，修改指引、技能或工具后重新校验再试跑，无需反复打包。工具或权限发生变化时重新检查授权，已安装版本继续保持只读。
+- 更新前对比新增或移除的技能、工具、配置、依赖和权限。单独提示网络访问、费用和凭据范围变化，明确哪些项目仍锁定旧版本。
 
 ### 使用路径
 

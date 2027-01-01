@@ -86,7 +86,7 @@ workspaces/{workspaceId}/runs/{runId}/outputs/...
 
 开源引擎和本地宿主位于 `runwove/runwove`，官方云端应用、Cloudflare 适配器和部署配置位于 `runwove/cloud`。具体划分见[仓库边界、包职责与 CLI](../2026-12-31-runwove-repositories-and-cli/README.md)。
 
-两个 Monorepo 建议使用 pnpm workspace 和 TypeScript。前端候选 Nuxt/Vue，API 候选 Hono，数据层候选 Drizzle，Schema 候选 Valibot 或 Zod，CLI 候选 citty，Cloudflare 部署使用 Wrangler。
+开源仓库的构建、样式和版本策略见[工程工具链与 npm 发布](../2027-01-01-runwove-toolchain/README.md)。云端 Monorepo 沿用 pnpm workspace 和 TypeScript。网站使用 Nuxt 和 UnoCSS，Workers API 使用 Hono，Drizzle 访问 D1，资源清单按 JSON Schema 校验。Cloudflare 部署使用 Wrangler，实际部署兼容性在 M3 验证。
 
 ```ts
 interface RuntimeAdapter {

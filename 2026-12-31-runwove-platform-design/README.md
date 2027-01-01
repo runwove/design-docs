@@ -9,12 +9,14 @@
 | 入口 | 内容 |
 | --- | --- |
 | [本地优先架构](../2026-12-31-runwove-host-first/README.md) | 三层职责、Host 优先级、本地项目布局和由来 |
+| [本地项目、运行与记忆](../2027-01-01-runwove-local/README.md) | 项目复用、四级记忆、阶段跳转、局部返工和环境诊断 |
 | [五类资源与组合方式](../2027-01-01-runwove-resources/README.md) | Workflow、Skill、Capability、Tool、Provider 的职责、引用、绑定和开放顺序 |
 | [工作流包规范](../2026-12-31-runwove-host-first/workflow-spec.md) | `runwove.yaml`、`WORKFLOW.md`、安装环境和发布者配置 |
 | [工作台协作](../2026-12-31-runwove-host-first/workbench.md) | 官方 Skill、CLI / MCP、任务交回、会话展示和恢复 |
+| [工程工具链与 npm 发布](../2027-01-01-runwove-toolchain/README.md) | obuild、UnoCSS、bumpp、开发依赖版本和发布流程 |
 | [仓库与 CLI](../2026-12-31-runwove-repositories-and-cli/README.md) | 开源框架、官方 Skills、私有 Cloud 和设计文档四个仓库 |
 
-首期先验证视频制作 Host 工作流，接着支持 Pipeline，最后组合成 Hybrid。可选云端调度与 Connector 设计单独保留。下列文档中的接口、技术栈、价格和指标均为方案或验证目标。示例命令尚未发布。
+首期先验证视频制作 Host 工作流，接着支持 Pipeline，最后组合成 Hybrid。可选云端调度与 Connector 设计单独保留。工程选型和验证范围见工具链文档。接口字段、价格和指标仍需验证，示例命令尚未发布。
 
 ## 按问题阅读
 
@@ -26,7 +28,7 @@
 | [04 Cloudflare 部署](04-cloudflare.md) | 运行时抽象、服务分工、存储、资源限制、费用和迁移 |
 | [05 权限与数据边界](05-trust.md) | 谁能看什么、权限合并、文件生命周期、第三方代码与付费内容 |
 | [06 商业化与阶段门槛](06-business.md) | 免费范围、订阅、交易、企业服务、指标口径和晋级条件 |
-| [07 首期实施与验证](07-validation.md) | 第一个端到端演示、失败场景、测试证据和待决策事项 |
+| [07 首期实施与验证](07-validation.md) | M1 本地原型、M2 开源可用版本、M3 云端内测及验收条件 |
 
 ## 后续可选的云端运行
 
