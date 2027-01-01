@@ -89,7 +89,13 @@ TypeScript 在根目录和所有直接声明它的子包中精确锁定为 `6.0.
 
 CLI 包只附带 `SKILL.md`、`references/local-cli.md` 和 `references/local-mcp.md` 三份入口技能文档，启动脚本由安装命令在用户本机生成。工作流 ZIP 仍只携带该工作流声明的专业技能。[预览构建](https://github.com/runwove/runwove/blob/main/scripts/preview.ts)直接复用 CLI 内的快照。设置 `RUNWOVE_SKILL_SOURCE` 可额外核对本机技能目录。常规构建和安装均无需连接技能仓库，首次获取 npm 依赖可能需要联网。
 
-只有发布任务申请 OIDC 身份令牌。首次发版前确认裸包及作用域权限、四个包的 [npm Trusted Publisher](https://docs.npmjs.com/trusted-publishers/) 配置与 `runwove/runwove` 仓库的 `release.yaml` 对应。发布后再从公共注册表复测。独立预览包可供试用，不能据此判断 npm 权限已就绪。
+### npm 受信发布
+
+[首次发布](https://github.com/runwove/runwove/commit/4a950e7)由维护者手动完成，bumpp 同步版本到 `0.0.1`，没有推送版本标签。[runwove](https://www.npmjs.com/package/runwove)、[@runwove/schema](https://www.npmjs.com/package/@runwove/schema)、[@runwove/runtime-local](https://www.npmjs.com/package/@runwove/runtime-local)、[@runwove/mcp](https://www.npmjs.com/package/@runwove/mcp) 均为公开包。
+
+四个包已逐一配置 [npm Trusted Publisher](https://docs.npmjs.com/trusted-publishers/)。GitHub Actions 仓库为 `runwove/runwove`，工作流文件名为 `release.yaml`，不绑定 Environment。npm 返回的权限包含直接发布和暂存发布。可执行 `npm trust list <包名> --json` 检查 `type`、`file`、`repository` 和 `permissions`。变更工作流文件名或仓库时，同步核对四个包的配置。
+
+只有发布任务申请 OIDC 身份令牌。首次手动发布未经过 GitHub Actions 的 OIDC 交换，下一次真实版本发布需要核验发布任务、远程版本和全新安装。首次发布后公共注册表的版本和依赖索引可能先后生效，检查元数据与文件摘要后再验证 `pnpm dlx runwove --version`。
 
 ## 最小样例验证
 
