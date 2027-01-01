@@ -63,20 +63,20 @@ flowchart TB
 | --- | --- | --- |
 | 身份 | `users`、`workspaces`、`members` | 用户与个人或团队空间的关系 |
 | 设备 | `devices`、`device_capabilities`、`credential_refs` | 设备归属、撤销状态、能力快照和凭据引用 |
-| 发布 | `workflows`、`workflow_versions`、`workflow_dependencies` | 作者、可见性、不可变版本、摘要和依赖 |
-| 资源 | `skills`、`tools`、`providers` | 能力说明和审核状态，首期可由内置清单提供 |
+| 发布 | `packages`、`package_versions`、`package_dependencies` | 五类资源共用发布记录，按 `kind` 校验类型，记录作者、许可、可见性、不可变版本、摘要和依赖 |
+| 能力目录 | `capabilities`、`tool_capabilities` | 契约版本、工具声明的特性与验证状态。首期可由内置清单提供 |
 | 运行 | `executions`、`execution_steps`、`requests`、`approvals` | 版本快照、状态、尝试、待确认事项和调用去重 |
 | 文件 | `artifacts` | 所有者、对象键、类型、大小、有效期及引用关系 |
 | 运营 | `permissions`、`usage_records`、`entitlements` | 授权、资源承担方、消耗和权益 |
 | 后续 | `stars`、`reviews`、`subscriptions`、`orders`、`payouts` | 收藏评价、订阅、授权和作者结算 |
 
-R2 路径示意。路径用于组织对象，授权由业务层独立检查。
+[五类资源](../2027-01-01-runwove-resources/README.md)共用下列 R2 路径。`manifest.json` 保存标准化清单。包中不保存用户的工具选择和 Provider 凭据。业务层独立检查访问授权。
 
 ```text
 staging/{uploadId}/package.zip
-packages/{workflowId}/{version}/workflow.json
-packages/{workflowId}/{version}/workflow.lock
-packages/{workflowId}/{version}/assets/...
+packages/{packageId}/{version}/manifest.json
+packages/{packageId}/{version}/workflow.lock
+packages/{packageId}/{version}/assets/...
 workspaces/{workspaceId}/uploads/{fileId}
 workspaces/{workspaceId}/runs/{runId}/intermediate/...
 workspaces/{workspaceId}/runs/{runId}/outputs/...

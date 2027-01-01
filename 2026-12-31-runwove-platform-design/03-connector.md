@@ -4,7 +4,7 @@
 
 ## 云端接入方式
 
-首期采用[工作台协作](../2026-12-31-runwove-host-first/workbench.md)。当前会话可承担智能任务，Local 也可直接调用配置的 Provider。下面仅描述未来由云端发起的调用，无需为运行本地工作流启动 Connector。
+首期采用[工作台协作](../2026-12-31-runwove-host-first/workbench.md)。当前会话可承担智能任务，Local 也可通过工具使用已配置的 Provider。下面仅描述未来由云端发起的调用，无需为运行本地工作流启动 Connector。
 
 [npmx 的 CLI](https://github.com/npmx-dev/npmx.dev/blob/main/cli/src/cli.ts) 在本地启动服务，网页通过带凭据的请求访问[限定的 npm 操作](https://github.com/npmx-dev/npmx.dev/blob/main/cli/src/server.ts)。Runwove 借鉴它的启动体验。为了支持跨设备和关闭网页后继续执行，建议由 Connector 主动建立到平台的 WSS 连接。
 
@@ -26,7 +26,7 @@
 
 ## 能力契约
 
-能力描述“要调用什么”。Provider 描述“谁来执行”。工作流只声明能力与特性要求，用户在运行时绑定具体实现。
+与本地共用[五类资源与组合方式](../2027-01-01-runwove-resources/README.md)。设备只上报获准工具实际支持的契约版本和特性。Tool 执行操作，Provider 提供服务连接。平台按工作流要求筛选，设备按用户绑定再次检查。上报工具和服务标识时不发送凭据。
 
 ```json
 {
@@ -35,7 +35,8 @@
   "capabilities": [
     {
       "id": "ai.chat",
-      "version": 1,
+      "version": "1.0.0",
+      "tool": "local-chat",
       "provider": "local-model",
       "models": [
         { "id": "writer", "features": ["text", "structured-output"] }

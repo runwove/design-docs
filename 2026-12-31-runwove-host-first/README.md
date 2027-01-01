@@ -2,7 +2,7 @@
 
 2026-12-31 · 已确定产品方向，协议和字段为实现草案
 
-[工作流规范](workflow-spec.md) · [工作台协作协议](workbench.md) · [仓库与 CLI](../2026-12-31-runwove-repositories-and-cli/README.md) · [首期验收](../2026-12-31-runwove-platform-design/07-validation.md)
+[五类资源与组合方式](../2027-01-01-runwove-resources/README.md) · [工作流规范](workflow-spec.md) · [工作台协作协议](workbench.md) · [仓库与 CLI](../2026-12-31-runwove-repositories-and-cli/README.md) · [首期验收](../2026-12-31-runwove-platform-design/07-validation.md)
 
 用户只安装一次 Runwove Skill。之后在 Codex、WorkBuddy 等工作台说“执行我订阅的视频制作工作流”，就能在当前会话里完成选题、写稿、试音、审片和交付。Runwove Local 负责让这套方法能安装、能复用、能跨会话继续。
 
@@ -25,7 +25,7 @@ flowchart TB
 | 层 | 负责什么 | 边界 |
 | --- | --- | --- |
 | 工作台与入口 Skill | 识别意图、使用当前会话的 AI 和上下文、引导配置、展示结果、收集反馈 | 通过 CLI 或 MCP 请求本地操作。不能从提示词取得额外授权 |
-| Runwove Local | 查询订阅、校验和安装工作流、准备环境、管理配置、检查权限、记录阶段和产物 | 本地项目是恢复依据。无需把聊天记录、密钥、项目文件或产物交给分发平台 |
+| Runwove Local | 查询订阅、校验和安装资源、匹配能力并绑定工具、准备环境、管理配置、检查权限、记录阶段和产物 | 本地项目是恢复依据。无需把聊天记录、密钥、项目文件或产物交给分发平台 |
 | Runwove Cloud | 发布、发现、订阅、分发、更新、商业授权 | 首期采用 Cloudflare。默认不接收每步任务，不维护本地运行进度 |
 
 本地 Web 仍是独立入口。`pnpm dlx runwove` 启动管理、配置和预览页面，`pnpm dlx runwove mcp` 面向工作台。需要当前会话推理的步骤必须由兼容宿主接手。本地 Web 单独打开时可以查看项目并提示如何继续，不能假定有可用的工作台会话。`connect` 留给后续云端调度，首期无需设备网关或常驻云端连接。
@@ -63,7 +63,7 @@ Host 优先使用用户正在操作的会话。用户已有的模型和上下文
 
 <用户选择的项目目录>/
 ├── .runwove/
-│   ├── project.yaml                        # 项目标识、固定版本、摘要和配置
+│   ├── project.yaml                        # 项目标识、固定版本、摘要、工具绑定与配置引用
 │   ├── state.json                          # 运行、阶段、修订和待确认事项
 │   └── artifacts.json                      # 文件引用、来源、版本和审核结果
 ├── 文稿.md

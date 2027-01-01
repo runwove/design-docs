@@ -39,11 +39,11 @@
 | 包或应用 | 建议目录 | 职责 |
 | --- | --- | --- |
 | `runwove` | `packages/cli` | 提供同名可执行文件，解析参数，启动本地 Web 或分派子命令，统一终端输出和退出状态 |
-| `@runwove/core` | `packages/core` | 定义工作流、步骤、能力、资源引用、运行上下文及错误类型，保持宿主无关 |
-| `@runwove/schema` | `packages/schema` | 解析 YAML 和 JSON，检查格式版本、字段类型与引用，生成规范化定义和可定位的错误 |
+| `@runwove/core` | `packages/core` | 定义五类资源、步骤、能力契约、资源引用、运行上下文及错误类型，保持宿主无关 |
+| `@runwove/schema` | `packages/schema` | 解析 YAML 和 JSON，按 `kind` 检查格式版本、字段类型与引用，生成规范化定义和可定位的错误 |
 | `@runwove/runtime` | `packages/runtime` | 先处理会话任务领取、提交、检查点与恢复；再支持步骤编排、子流程、重试和取消 |
-| `@runwove/runtime-local` | `packages/runtime-local` | 实现本地运行时，管理包安装和环境预检，保存本地项目、阶段、审批与产物，调度本机 Provider 和工具 |
-| `@runwove/sdk` | `packages/sdk` | 面向作者和集成开发者提供工作流、Skill、工具的定义与测试接口，例如 `defineWorkflow` |
+| `@runwove/runtime-local` | `packages/runtime-local` | 实现本地运行时，管理包安装和环境预检，保存项目、审批与产物，按契约匹配工具并绑定已授权的 Provider 连接 |
+| `@runwove/sdk` | `packages/sdk` | 面向作者和集成开发者提供五类资源的定义与测试接口，例如 `defineWorkflow` |
 | `@runwove/protocol` | `packages/protocol` | 定义设备注册、能力上报、调用、回执、取消、重连和版本协商的消息格式 |
 | `@runwove/connector` | `packages/connector` | 建立设备连接，校验本地授权，调用允许的能力并回传结果。设备端无需接收整份云端工作流 |
 | `@runwove/client` | `packages/client` | 封装平台 HTTP API，包括认证、订阅同步、版本下载与发布，后续支持托管运行和读取状态，供 CLI 和第三方应用调用 |
@@ -56,6 +56,8 @@
 | `local` | `apps/local` | Runwove Local 的 Web 界面和本地服务，提供导入、配置、运行、审阅、调试和导出 |
 | `docs` | `apps/docs` | 面向使用者和开发者发布入门教程、工作流规范、CLI、SDK 和协议文档 |
 | `examples` | `examples/` | 维护可运行的样例工作流、示例输入和预期结果，用于教学及回归测试 |
+
+资源包与 npm 工程包分别管理。一个内置适配器可以同时提供服务接入和可调用的工具。独立资源按 `runwove.yaml` 的 `kind` 识别，无需按资源类型新增仓库。分工和分期见[五类资源与组合方式](../2027-01-01-runwove-resources/README.md)。
 
 **SDK 和 Client 的选择**：在自己的程序中定义工作流用 SDK，嵌入执行用 Runtime，调用已部署平台的服务用 Client。编写或执行纯本地工作流不要求初始化 Client。
 
@@ -74,7 +76,7 @@
 | `@runwove-cloud/database` | `packages/database` | 管理 D1 数据模型、迁移、查询和工作空间数据访问边界 |
 | `@runwove-cloud/auth` | `packages/auth` | 用户认证、会话、组织成员、设备身份和访问授权 |
 | `@runwove-cloud/storage` | `packages/storage` | 管理 R2 资源的上传、访问授权、引用、保留及清理 |
-| `@runwove-cloud/registry` | `packages/registry` | 接收发布包，校验命名空间和依赖，保存不可变版本、依赖锁与资源索引 |
+| `@runwove-cloud/registry` | `packages/registry` | 按开放顺序接收五类资源包，校验类型、命名空间和依赖，保存不可变版本、依赖锁与能力索引 |
 | `@runwove-cloud/scheduler` | `packages/scheduler` | 管理定时任务、触发去重、并发、配额和任务派发 |
 | `@runwove-cloud/marketplace` | `packages/marketplace` | 负责目录展示、搜索、收藏评价、上架、订单和购买后的使用授权 |
 | `@runwove-cloud/billing` | `packages/billing` | 管理订阅、套餐权益、资源计量、扣费、退款和作者结算 |

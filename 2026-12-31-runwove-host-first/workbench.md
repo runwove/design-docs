@@ -6,8 +6,8 @@
 
 ## 接入角色
 
-- **Runwove Skill** 是工作台的一次性安装入口，维护在 `runwove/skills`。它负责引导工作台如何使用 Local，按需读取工作流和专业技能。
-- **工作流包** 包含某个作者的创作流程和领域技能。订阅更多工作流时，无需把它们的 Skill 全局安装到工作台。
+- **Runwove Skill** 是工作台的一次性安装入口，维护在 `runwove/skills`。它负责引导工作台如何使用 Local，按需读取工作流和已解析的专业技能。
+- **工作流包** 定义创作流程，可以内置领域技能或引用独立发布的版本。订阅更多工作流时，无需把它们的 Skill 全局安装到工作台。
 - **CLI 与 MCP** 访问同一个本地运行时。优先使用宿主已经支持的接口，避免同时派发两次。只有 CLI 时也要能按项目 ID 查询状态和提交结果。
 - **Connector** 供云端任务访问已授权设备能力。与当前会话调用 Local 的方向相反，首期不需要启动它。
 
@@ -28,7 +28,7 @@ sequenceDiagram
         L->>L: 校验并解压到暂存区
     end
     opt 需要安装或新增权限
-        L-->>H: 缺失依赖、脚本和授权清单
+        L-->>H: 依赖、能力缺口、候选工具和授权清单
         H->>U: 展示安装计划
         U-->>H: 确认选定范围
         H->>L: 按计划安装并验证
@@ -60,7 +60,7 @@ sequenceDiagram
 | 方式 | 调用方向 | 适用范围 |
 | --- | --- | --- |
 | 当前会话协作，首选 | 会话通过 MCP 或 CLI 领取任务、回交结果 | 复用用户对话和当前项目上下文。会话退出时保留检查点 |
-| 工作台调用独立工作流 | 会话启动本地 Pipeline，运行时调用已绑定的 Provider | 需要另外配置的模型或工具必须事先展示 |
+| 工作台调用独立工作流 | 会话启动本地 Pipeline，运行时调用选定工具，按需使用已授权的 Provider 连接 | 需要另外配置的模型或工具必须事先展示 |
 | 外部调度独立 Agent，后续 | 运行时通过授权适配器新建任务 | 对接 Codex Exec、SDK 或 WorkBuddy 官方接口。不能假设独立任务能访问现有对话 |
 
 适配参考：[Codex MCP](https://developers.openai.com/codex/mcp/)、[Codex 非交互任务](https://developers.openai.com/codex/noninteractive/)、[WorkBuddy 连接器](https://wb.tencentbuddy.com/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Connector)、[WorkBuddy Open API](https://open.workbuddy.cn/docs/openapi)。接入时分别验证可用权限、工作区访问、媒体呈现和连续调用行为。工作台订阅能否用于外部调度不能预设。
@@ -72,12 +72,14 @@ sequenceDiagram
 | 操作 | 行为 |
 | --- | --- |
 | `workflow_search` / `workflow_get` | 优先项目固定版本、本地安装和已订阅项。名称冲突时展示作者和版本，未命中时不自动安装市场同名包 |
-| `workflow_prepare` | 返回环境差异、所需权限、就绪配置与缺失字段。安装批准绑定包摘要和计划，计划变化重新确认 |
+| `workflow_prepare` | 返回环境差异、能力缺口、候选工具、Provider 就绪状态和所需权限。安装批准绑定包摘要和计划，计划变化重新确认 |
 | `workflow_run` | 校验项目和输入，创建运行，返回当前任务或阻塞原因。新建、继续同一项目必须区分 |
 | `workflow_status` / `workflow_resume` | 查询或恢复当前修订的待办项。用户反馈和审批显式绑定产物版本 |
 | `workflow_submit` | 工作台回交结构化结果或产物引用。Local 校验并落盘后返回下一步和最新修订号 |
 | `workflow_result` / `workflow_cancel` | 读取产物清单或取消剩余工作。取消不清理已交付文件 |
-| `skill_get` | 读取已授权包内当前阶段需要的技能说明 |
+| `skill_get` | 按当前阶段的别名读取已授权的内置或锁定版本技能 |
+
+工作台只从 Local 获取当前项目可用的实现。多个兼容工具且没有明确选择时，列出服务、费用和数据去向。无兼容工具时说明缺失特性，不擅自换服务。匹配规则见[五类资源与组合方式](../2027-01-01-runwove-resources/README.md)。
 
 工作台主动发起工具调用，Local 返回结果后结束本次请求。需要 AI 时返回 `waiting_host`，直到工作台主动提交。需要用户决定时返回 `waiting_user`。不要假设 MCP 会主动控制对话、自动连续执行或绕开宿主审批。
 

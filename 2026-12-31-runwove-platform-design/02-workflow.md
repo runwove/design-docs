@@ -10,6 +10,7 @@
 
 ```yaml
 schemaVersion: 1
+kind: workflow
 name: video-script
 version: 1.0.0
 title: 视频口播稿
@@ -25,9 +26,11 @@ inputs:
     title: 参考素材
     required: true
 requires:
-  writing:
-    capability: ai.chat
-    features: [text]
+  capabilities:
+    writing:
+      capability: ai.chat
+      version: ^1.0.0
+      features: [text]
 permissions:
   inference: [writing]
 steps:
@@ -70,7 +73,7 @@ video-kit/
 
 | 字段 | 规则建议 |
 | --- | --- |
-| `schemaVersion`、`name`、`version` | 格式版本独立于内容版本。作者命名空间由平台根据登录身份确定 |
+| `schemaVersion`、`kind`、`name`、`version` | 工作流包使用 `kind: workflow`，格式版本独立于内容版本。作者命名空间由平台根据登录身份确定 |
 | `title`、`description`、`license` | 公开发布要求说明用途和许可。作者身份、发布时间由服务端填充 |
 | `inputs`、`outputs` | 声明类型和字段，可补充默认值、枚举、必填项、表单提示。文件值采用资源引用 |
 | `requires`、`permissions` | 已知步骤可推导基础需求。额外能力与权限须显式声明并授权 |
@@ -81,7 +84,7 @@ video-kit/
 
 ## Step 与 Hybrid
 
-每步必填 `id` 和 `uses`。`with` 按能力契约传参，`binding` 选择 `requires` 中的能力别名。`title`、`description` 用于界面展示。`timeout`、`retry.maxAttempts`、`retry.delay`、`onError` 和 `cache` 由运行时解释，受平台与用户限制。条件 `if` 和循环变量 `item`、`index` 留待后续实现。
+每步必填 `id` 和 `uses`。`with` 按能力契约传参，`binding` 选择 `requires.capabilities` 中的能力别名。`title`、`description` 用于界面展示。`timeout`、`retry.maxAttempts`、`retry.delay`、`onError` 和 `cache` 由运行时解释，受平台与用户限制。条件 `if` 和循环变量 `item`、`index` 留待后续实现。
 
 | 操作 | 作用 |
 | --- | --- |
@@ -143,7 +146,7 @@ outputs:
 ```
 
 - 发布时检查输入输出类型、未声明的能力、循环依赖、递归深度和引用权限。父流程显式映射输入，子流程只获得运行所需字段。
-- 打包工具或注册中心生成 `workflow.lock`，包含依赖的精确版本、内容摘要和传递依赖。首期可只支持精确版本，后续允许作者在源文件写版本范围。
+- 打包工具或注册中心生成 `workflow.lock`，记录显式资源依赖与传递依赖的精确版本及摘要。`requires.capabilities` 中的版本范围约束能力契约，用户选择的工具绑定保存在项目中。见[五类资源与组合方式](../2027-01-01-runwove-resources/README.md)。
 - 升级依赖需生成新版本、展示权限差异并重新授权。已下架的高风险依赖允许被紧急禁用，运行时给出具体原因，禁止静默换版。
 - `{{ ... }}` 可访问 `inputs`、已完成步骤的公开字段 `steps`、已授权的非敏感配置 `config` 以及白名单内的 `context` 字段。用户偏好统一放在 `config` 下。整字段引用保留类型，字符串插值只接收标量。禁止执行任意 JavaScript、访问环境变量或递归解析素材中的表达式。
 

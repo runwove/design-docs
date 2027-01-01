@@ -9,6 +9,7 @@
 | 入口 | 内容 |
 | --- | --- |
 | [本地优先架构](../2026-12-31-runwove-host-first/README.md) | 三层职责、Host 优先级、本地项目布局和由来 |
+| [五类资源与组合方式](../2027-01-01-runwove-resources/README.md) | Workflow、Skill、Capability、Tool、Provider 的职责、引用、绑定和开放顺序 |
 | [工作流包规范](../2026-12-31-runwove-host-first/workflow-spec.md) | `runwove.yaml`、`WORKFLOW.md`、安装环境和发布者配置 |
 | [工作台协作](../2026-12-31-runwove-host-first/workbench.md) | 官方 Skill、CLI / MCP、任务交回、会话展示和恢复 |
 | [仓库与 CLI](../2026-12-31-runwove-repositories-and-cli/README.md) | 开源框架、官方 Skills、私有 Cloud 和设计文档四个仓库 |

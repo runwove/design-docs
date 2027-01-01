@@ -1,6 +1,6 @@
 # 工作流包规范 v1 草案
 
-[架构总览](README.md) · [会话协作](workbench.md) · [Pipeline 示例](../2026-12-31-runwove-platform-design/02-workflow.md)
+[架构总览](README.md) · [五类资源与组合方式](../2027-01-01-runwove-resources/README.md) · [会话协作](workbench.md) · [Pipeline 示例](../2026-12-31-runwove-platform-design/02-workflow.md)
 
 工作流是可安装、可版本化、具有输入与交付约定的工作方法。作者负责说明运行所需的环境、用户要提供的内容、执行方式及预期结果。使用者决定安装到哪里、使用哪些服务和允许访问哪些资源。
 
@@ -20,17 +20,18 @@ video-production/
 ├── assets/
 ├── package.json
 ├── pnpm-lock.yaml           # 工具依赖锁
-└── workflow.lock            # 引用其他工作流时生成
+└── workflow.lock            # 锁定显式资源依赖及传递依赖
 ```
 
 以目录开发，也可以打成标准 ZIP，根目录直接包含一个 `runwove.yaml`。包内路径相对清单解析。`WORKFLOW.md` 描述阶段、完成条件、用户介入和返工方式。`SKILL.md` 描述当前阶段用到的专业做法。官方 Runwove Skill 单独安装，不复制到每个工作流里。
 
 ## 示例：视频制作
 
-下例演示清单字段，引用的文件由作者提供。示例使用已激活的个人音色进行配音，创建新克隆音色应有独立的素材授权、配置和付费确认。
+下例演示清单字段，引用的文件由作者提供。配音要求工具支持个人音色和词级时间戳，推荐 MiniMax 工具，允许用户选择满足相同要求的实现。示例使用已激活的个人音色，创建新克隆音色应有独立的素材授权、配置和付费确认。
 
 ```yaml
 schemaVersion: 1
+kind: workflow
 name: video-production
 version: 1.0.0
 title: 视频制作工作流
@@ -59,45 +60,38 @@ tools:
     entry: ./tools/render.ts
     runtime: node
 
+requires:
+  capabilities:
+    speech.synthesize:
+      version: ^1.0.0
+      features: [custom-voice, word-timestamps]
+      recommended: ["@runwove/minimax-speech"]
+      requiredWhen: { voiceMode: synthesize }
+      stage: narration
+
 config:
   creatorName:
     type: string
     scope: user
     title: 创作者名称
     required: false
-  voiceProvider:
+  voiceMode:
     type: string
     scope: project
     title: 配音方式
-    enum: [minimax, none]
-    default: minimax
-  minimaxApiKey:
-    type: secret
-    scope: user
-    title: MiniMax 配音 API Key
-    description: 按量计费的语音合成凭据，只用于已授权的配音调用
-    requiredWhen: { voiceProvider: minimax }
-    stage: narration
-    env: MINIMAX_VOICE_API_KEY
+    enum: [synthesize, none]
+    default: synthesize
   voiceId:
     type: string
     scope: project
     title: 已激活的音色 ID
-    requiredWhen: { voiceProvider: minimax }
+    requiredWhen: { voiceMode: synthesize }
     stage: narration
-    env: MINIMAX_VOICE_ID
-  voiceModel:
-    type: string
-    scope: workflow
-    title: 配音模型
-    default: speech-2.8-hd
-    env: AI_VOICE_MODEL
   voiceSpeed:
     type: number
     scope: workflow
     title: 配音语速
     default: 1.2
-    env: AI_VOICE_SPEED
   outputDirectory:
     type: directory
     scope: project
@@ -112,7 +106,7 @@ permissions:
     read: [user-selected, project]
     write: [project]
   tools: [render]
-  providers: [minimax]
+  capabilities: [speech.synthesize]
 artifacts:
   script: { type: markdown, title: 视频文稿 }
   storyboard: { type: markdown, title: 分镜 }
@@ -139,7 +133,7 @@ outputs:
 提供分镜总览，标出缺失素材，确认后再进入配音。
 
 ## narration
-关闭配音时跳过本阶段。选择 MiniMax 时检查凭据和音色状态，
+关闭配音时跳过本阶段。核对语音合成工具、账号就绪状态与音色，
 说明试音范围与预计费用。获准后只试第一段，在当前会话交付 voicePreview。
 用户认可音色且批准整片费用后，再处理余下部分。
 
@@ -155,19 +149,20 @@ outputs:
 
 | 字段 | 规则 |
 | --- | --- |
-| `schemaVersion`、`name` | 必填。规范版本和内容版本分离。命名空间由发布者登录身份确定 |
+| `schemaVersion`、`kind`、`name` | 包清单必填，工作流使用 `kind: workflow`。规范版本和内容版本分离。命名空间由发布者登录身份确定 |
 | `version`、`title`、`description`、`license` | 本地开发时可选，公开发布前补齐。`author`、`icon`、`tags` 为展示元数据 |
 | `runtime.mode` | 包清单必填，取 `host`、`pipeline` 或 `hybrid`。宿主不支持时应提示缺少的能力 |
 | `entry` / `steps` | Host 必须提供包内 Markdown 入口。Pipeline 以步骤为准。Hybrid 通过显式 `host.task` 指向局部指引。避免同一执行有两套控制逻辑 |
 | `environment`、`dependencies.packages` | 系统工具、运行时、包管理器、安装所需清单与锁文件。指定阶段时允许延后检查 |
-| `dependencies.workflows` | 包内相对路径或精确版本，递归解析后写入 `workflow.lock`，拒绝循环和越界引用 |
+| `dependencies` 下的 `skills`、`tools`、`workflows`、`providers`、`capabilities` | 按类型引用独立资源。外部依赖锁定精确版本，子工作流也可用包内路径。递归解析后写入 `workflow.lock`，拒绝循环和越界引用 |
 | `skills`、`tools`、`resources` | 按别名映射包内技能、可执行工具和静态资源。内容与执行权限分开 |
 | `config`、`inputs` | 作者声明长期配置与本次输入。工作台可以从对话提取输入，Local 验证后再用 |
-| `requires`、`permissions` | 声明能力特性和最大请求范围。已知内置步骤可推导基础能力，额外授权必须明确列出 |
+| `requires.capabilities` | 以能力 ID 或别名声明契约版本和必需特性。`recommended` 推荐工具，`tool` 指定必须使用的工具别名。支持 `stage` 和 `requiredWhen` |
+| `permissions` | 声明最大请求范围。调用能力时需另外核对选定实现请求的权限、网络目的地和用户授权 |
 | `artifacts`、`outputs` | 前者列出过程中会交付和审阅的文件或内容，后者是调用方可依赖的稳定结果。输出引用须存在且类型兼容 |
 | `limits`、`onError`、`ui` | 可选，分别描述预算、失败策略和呈现偏好。不得放宽宿主限制 |
 
-简单 Pipeline 可直接用一个 YAML 或等价 JSON 文件，含 `steps` 且无 `entry` 时可推断模式。对早期 `workflow.yaml` 使用单文件读取方式。单文件的依赖别名规范化为 `dependencies.workflows`。多文件包只认根清单，避免双入口。Markdown 单文件转单次 AI 任务、TypeScript SDK 编译和 Git 依赖留待后续讨论。
+简单 Pipeline 可直接用一个 YAML 或等价 JSON 文件，单文件含 `steps` 且无 `entry` 时可推断 `kind: workflow` 和 Pipeline 模式。对早期 `workflow.yaml` 使用单文件读取方式。旧版子流程别名规范化为 `dependencies.workflows`。多文件包只认根清单，避免双入口。Markdown 单文件转单次 AI 任务、TypeScript SDK 编译和 Git 依赖留待后续讨论。
 
 ### 配置生命周期
 
@@ -179,16 +174,17 @@ outputs:
 | `inputs` | 单次运行 | 视频主题、本次修改要求 |
 
 - 每个配置项声明类型、作用域和用户可读标题。支持 `description`、`default`、`enum`、范围校验、`required` 和 `requiredWhen`。未指定必填规则时默认可选，条件必填与无条件必填不能同时声明。
-- 条件示例表示 `voiceProvider` 等于 `minimax` 时，该项在 `narration` 阶段必填。条件只读取已解析的普通配置，拒绝未知字段、循环条件和脚本表达式。启动时可预告后续缺项，只阻塞当前依赖它的阶段。
+- 当 `voiceMode` 为 `synthesize` 时，`narration` 阶段需要语音合成能力和音色 ID。关闭配音后跳过两项检查。条件只读取已解析的普通配置，拒绝未知字段、循环条件和脚本表达式。启动时可预告后续缺项，只阻塞当前依赖它的阶段。
 - 普通类型可使用 `string`、`number`、`integer`、`boolean`、`array`、`object`。文件和目录由用户选择。`secret`、`credential`、`provider` 分别表示本地密钥、授权凭据引用和服务绑定。
 - 选择明确值后依次考虑本次授权的覆盖值、对应作用域已保存的值和作者默认值。秘密值禁止静态默认值、模板插值和回显。`env` 只指定获准工具调用时的变量名，不赋予脚本读取全局环境或整个配置文件的权利。
+- 作者定义配置要求。示例中 `voiceId` 和 `voiceSpeed` 分别映射到合成请求的 `voice` 和 `speed`。选择 MiniMax 后，Local 根据 Provider 声明检查必填的 API Key，允许复用已授权的连接。若作者限定某个服务，可指定工具依赖，并声明对应的 `provider` 类型配置。
 - 优先通过可信 Provider 代理访问 MiniMax。若工具必须直接读取密钥，应在授权前说明具体工具、版本及用途。密钥仅经本地安全入口填写，不进入模型上下文、配置快照、日志、工作流 ZIP 和项目备份。已配置与授权可用分别判断。
 
 ## 安装与升级
 
 1. **解析来源**。按作者、包名、固定版本和摘要命中缓存。订阅下载需有效授权。校验来源与注册中心摘要，用户自行导入的包显式标注来源。
 2. **安全暂存**。下载后检查路径、数量、类型和展开体积，再安全解压。读取清单不运行脚本。校验入口、引用、锁文件和权限。详见[安全边界](../2026-12-31-runwove-platform-design/05-trust.md)。
-3. **预检环境**。识别已满足项、可隔离安装项、需用户处理的系统工具、可推迟的服务配置。展示安装来源、版本、磁盘影响、脚本及权限。缺 FFmpeg 时可先完成文稿。
+3. **预检环境**。先按能力契约和必需特性筛选工具，检查项目绑定，未匹配时说明缺口。识别已满足项、可隔离安装项、需用户处理的系统工具、可推迟的服务配置。展示安装来源、版本、磁盘影响、脚本及权限。缺 FFmpeg 时可先完成文稿。
 4. **受控安装**。确认后按锁文件准备包专属环境，默认禁用任意安装钩子。系统级变更、需要额外授权的脚本分别确认。无法限制权限时停止该操作，禁止让模型直接执行来自包的任意安装命令。
 5. **激活与回滚**。验证运行环境后再切换版本。失败保留旧版及项目。升级前展示新增权限、依赖和配置差异，凭据不可自动转授。安装成功不代表用户批准试音、整片配音或发布。
 
