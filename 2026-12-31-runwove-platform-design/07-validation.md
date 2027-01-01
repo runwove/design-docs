@@ -163,11 +163,13 @@ M2 验证用户无需平台账号和常驻网页即可在会话中使用 Skill �
 
 ## M2 工作流打包前检查
 
-2027-01-02 · [实现](https://github.com/runwove/runwove/tree/ad67584) · [入口技能](https://github.com/runwove/skills/tree/eed3ea5) · [CI](https://github.com/runwove/runwove/actions/runs/53164806424)
+2027-01-02 · [实现](https://github.com/runwove/runwove/tree/ad67584) · [入口技能](https://github.com/runwove/skills/tree/eed3ea5) · [分步 CI](https://github.com/runwove/runwove/actions/runs/53165242977)
 
 - Linux 上 Node.js 24.24.0 和 26.13.0 均通过类型检查、Lint、106 项测试和作者、视频、按需界面检查。工作台统一附带项目路径时，预检和打包仍以独立源目录为准。视频生成前后的工作流摘要一致，包内只有清单、入口和写作技能。
 - 验证自动收录和显式声明的文件、跨读取块的模拟密钥、空白或过大的技能、导入占位说明及缺少完整性记录的依赖锁。预检不写 ZIP。包内容变化后，旧摘要不能生成新包。另用 120 MiB 的合成文件复核，能定位文件末尾的测试凭据且不输出原文。
 - 预览版使用已校验的固定提交技能，在独立中文路径冻结安装，复测草稿、预检、打包、安装和项目读取。静态检测不能证明包内没有秘密或个人信息。此轮未发布 npm 包或用户工作流。
+
+[首次 CI](https://github.com/runwove/runwove/actions/runs/53164806424) 中 Node.js 26 的合并检查返回 1，公开页面未显示具体断言。对同一提交全新安装，限制为两核执行完整检查，再用六组随机顺序复测，均未复现。后续[单独显示各检查步骤](https://github.com/runwove/runwove/commit/f77425e)，保持原命令、执行顺序和失败条件。
 
 ## 后续模式
 
