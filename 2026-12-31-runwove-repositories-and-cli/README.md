@@ -6,7 +6,7 @@
 
 当前执行顺序见[本地优先架构](../2026-12-31-runwove-host-first/README.md)。Host 为 P0，Pipeline 为 P1，Hybrid 为 P2。独立的 `runwove/skills` 提供统一会话入口。云端调度和设备 Connector 延后。
 
-**Runwove Local 可以独立使用。** 用户通过 `pnpm dlx runwove` 启动本地 Web 应用，无需注册、登录、配对设备或连接 Runwove Cloud。用户主动执行 `connect` 时，才将本机选定的能力提供给云端工作流。
+**Runwove Local 可以独立使用。** 用户在工作台中通过 Skill 调用本地 CLI，无需注册、登录、配对设备或连接 Runwove Cloud。用户主动执行 `connect` 时，才将本机选定的能力提供给云端工作流。
 
 采用开放核心模式。开源库负责定义、执行和调试工作流，官方云端先提供注册、订阅、分发与更新，后续按需增加托管、协作和交易服务。这样既能让开发者将工作流嵌入自己的应用，也能让普通用户直接在本地使用。
 
@@ -48,12 +48,12 @@
 | `@runwove/connector` | `packages/connector` | 建立设备连接，校验本地授权，调用允许的能力并回传结果。设备端无需接收整份云端工作流 |
 | `@runwove/client` | `packages/client` | 封装平台 HTTP API，包括认证、订阅同步、版本下载与发布，后续支持托管运行和读取状态，供 CLI 和第三方应用调用 |
 | `@runwove/ui` | `packages/ui` | 提供通用表单、参数编辑、进度、人工审批和结果展示组件，供本地与云端复用 |
-| `@runwove/mcp` | `packages/mcp` | 优先向工作台暴露查找、准备、运行、交回结果和恢复操作；后续将外部 MCP 工具映射为受控能力 |
+| `@runwove/mcp` | `packages/mcp` | 为已接入 MCP 的工作台提供查找、准备、运行、交回结果和恢复操作。后续将外部 MCP 工具映射为受控能力 |
 | `@runwove/provider-openai` | `providers/openai` | 适配 OpenAI 兼容接口，支持配置服务地址、凭据和模型，转换请求与响应 |
 | `@runwove/provider-ollama` | `providers/ollama` | 发现和调用用户配置的 Ollama 模型，映射模型特性和结果 |
 | `@runwove/provider-anthropic` | `providers/anthropic` | 适配 Anthropic 模型接口，转换消息、工具调用和用量数据 |
 | `@runwove/tools` | `packages/tools` | 提供数据转换、模板、Markdown、受限文件与 HTTP 等基础工具，执行时服从宿主授权 |
-| `local` | `apps/local` | Runwove Local 的 Web 界面和本地服务，提供导入、配置、运行、审阅、调试和导出 |
+| `local` | `apps/local` | Runwove Local 的 Web 界面和本地服务，按需提供设置、授权、声明式界面、预览和开发调试，保留辅助管理 |
 | `docs` | `apps/docs` | 面向使用者和开发者发布入门教程、工作流规范、CLI、SDK 和协议文档 |
 | `examples` | `examples/` | 维护可运行的样例工作流、示例输入和预期结果，用于教学及回归测试 |
 
@@ -87,11 +87,12 @@
 
 ## 4. CLI 命令规划
 
-统一入口为 npm 包 `runwove`。下表描述发布后的目标体验，示例使用 `pnpm dlx`。核心操作均应能从 CLI 完成。M1 先验证 CLI 与当前会话协作，M2 增加本地 Web、MCP 与打包发布工具，M3 接通云端注册中心。`connect` 留给后续托管调度。
+统一入口为 npm 包 `runwove`。下表描述发布后的目标体验，示例使用 `pnpm dlx`。日常协作均应能从 CLI 完成。密钥和付费确认保留在平台内置页面。M1 先验证 CLI 与当前会话协作，M2 增加本地 Web、MCP 与打包发布工具，M3 接通云端注册中心。`connect` 留给后续托管调度。
 
 | 命令 | 行为和可见结果 | 需要连接平台 |
 | --- | --- | --- |
-| `pnpm dlx runwove` | 启动本地服务，输出浏览器访问地址，进入 Runwove Local。可导入工作流、配置模型并执行 | 否 |
+| `pnpm dlx runwove` | 打开本机设置，日常会话无需启动 | 否 |
+| `pnpm dlx runwove view <ID> --project <目录> --json` | 为当前阶段临时打开一个声明式界面，返回交互结果 | 否 |
 | `pnpm dlx runwove mcp` | 启动本地 MCP Server，供工作台查找、准备和继续工作流 | 否，订阅同步与下载按需联网 |
 | `pnpm dlx runwove connect` | 启动 Connector，显示配对入口，用户授权后上报所选能力并保持连接 | 是，目标设备网关 |
 | `pnpm dlx runwove init [目录] [--name 名称]` | 初始化 Host 工作流，生成 `runwove.yaml` 和 `WORKFLOW.md`，保留已有文件 | 否 |
@@ -113,7 +114,7 @@
 
 ### 同一份本地状态
 
-官方 Skill 可以通过 CLI 或 MCP 访问 Local，本地 Web 使用 Local API。各入口复用运行时的依赖解析、环境诊断、授权、项目、记忆与产物服务。工作台仅能执行终端命令时，CLI 也须覆盖任务领取、回交结果、确认、取消和恢复。返回字段和冲突处理与[工作台协议](../2026-12-31-runwove-host-first/workbench.md)一致，具体参数仍需验证。项目范围见[本地项目、运行与记忆](../2027-01-01-runwove-local/README.md)。
+官方 Skill 优先调用 CLI，按需复用已有 MCP，本地 Web 使用 Local API。各入口复用运行时的依赖解析、环境诊断、授权、项目、记忆与产物服务。工作台仅能执行终端命令时，CLI 也须覆盖任务领取、回交结果、确认、取消和恢复。返回字段和冲突处理与[工作台协议](../2026-12-31-runwove-host-first/workbench.md)一致，具体参数仍需验证。项目范围见[本地项目、运行与记忆](../2027-01-01-runwove-local/README.md)。
 
 ### 作者开发与导入
 
@@ -126,7 +127,7 @@
 
 - **工作台用户**：安装一次 Runwove Skill，在会话点名工作流。Skill 经 CLI 或 MCP 调用 Local。运行本地包无需 `connect`。
 
-- **使用者**：在任意目录执行无参数命令即可打开本地应用，不要求已有项目。选择 YAML 或 ZIP，配置模型，运行、审阅并下载产物。
+- **使用者**在会话中提供普通输入、审阅产物并完成交付。无参数命令用于本机配置，特殊交互由 Skill 按需打开。
 - **作者**：`init → dev → validate → run → pack` 都能在本地完成。需要分享时再执行 `publish`。发布不自动开启设备连接。
 - **云端使用者**：执行 `connect` 后在平台选择工作流和已授权设备。配对只授予选中的能力，不自动上传本地项目、历史记录或模型密钥。
 
@@ -151,7 +152,7 @@
 ## 6. 验证边界
 
 1. 单独克隆公开仓库，在没有私有依赖、云端密钥和平台账户的环境完成安装、测试与构建。
-2. 用预装 CLI、本地模型和自包含示例，在无法访问 Runwove Cloud 时启动本地 Web，导入 YAML 和等价 ZIP，确认两条路径都能生成并导出结果。
+2. 用预装 CLI、本地模型和自包含示例，断开 Runwove Cloud，通过 CLI 导入工作流目录和等价 ZIP，在会话内生成和交付结果。另验本机设置及按需界面。
 3. 验证 Host 项目退出会话后可继续。托管执行上线后，用同一份样例与固定模拟模型，在本地及云端运行，比较步骤顺序、审批状态、输出结构和错误码。
 4. 设备网关上线后，只执行 `connect` 时，验证云端可派发已授权推理请求，设备不会下载完整工作流包。撤销配对后不再接受新任务。
 5. 检查 `pack` 的文件清单及公开发布清单，确保它们分别排除用户凭据和私有工作区包。

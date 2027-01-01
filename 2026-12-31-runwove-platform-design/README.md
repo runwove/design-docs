@@ -1,6 +1,6 @@
 # Runwove 设计总览
 
-2026-12-31 · 架构方向已确认，实施前
+2026-12-31 · 本地优先，分阶段实施
 
 **本地优先，工作台驱动，云端分发。** 用户在已有的 AI 工作台中点名订阅的工作流，在同一会话里讨论、审阅和获得产物。Runwove Local 管理安装、配置、项目与进度。Cloudflare 承载的 Runwove Cloud 先负责市场和分发。
 
@@ -9,6 +9,7 @@
 | 入口 | 内容 |
 | --- | --- |
 | [本地优先架构](../2026-12-31-runwove-host-first/README.md) | 三层职责、Host 优先级、本地项目布局和由来 |
+| [按需交互与发布者界面](../2027-01-01-runwove-local-web/README.md) | 工作台优先、CLI 调用、临时页面、组件与权限边界 |
 | [本地项目、运行与记忆](../2027-01-01-runwove-local/README.md) | 项目复用、四级记忆、阶段跳转、局部返工和环境诊断 |
 | [五类资源与组合方式](../2027-01-01-runwove-resources/README.md) | Workflow、Skill、Capability、Tool、Provider 的职责、引用、绑定和开放顺序 |
 | [工作流包规范](../2026-12-31-runwove-host-first/workflow-spec.md) | `runwove.yaml`、`WORKFLOW.md`、安装环境和发布者配置 |

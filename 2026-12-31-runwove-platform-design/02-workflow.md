@@ -173,4 +173,4 @@ outputs:
 
 ## 编程接口演进
 
-默认命令 `pnpm dlx runwove` 启动本地 Web 应用。子命令和联网要求见[仓库边界、包职责与 CLI](../2026-12-31-runwove-repositories-and-cli/README.md)。TypeScript SDK 计划提供 `defineWorkflow`、`defineSkill`、`defineTool`。声明式部分可编译为同一份执行计划，任意用户代码需要独立沙箱。Pipeline 执行器不加载任意上传脚本。Host 本地工具需独立声明和授权。
+Skill 优先调用本地 CLI。无参数命令 `pnpm dlx runwove` 用于本机设置，复杂交互再按需打开页面。子命令和联网要求见[仓库边界、包职责与 CLI](../2026-12-31-runwove-repositories-and-cli/README.md)。TypeScript SDK 计划提供 `defineWorkflow`、`defineSkill`、`defineTool`。声明式部分可编译为同一份执行计划，任意用户代码需要独立沙箱。Pipeline 执行器不加载任意上传脚本。Host 本地工具需独立声明和授权。

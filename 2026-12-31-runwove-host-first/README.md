@@ -12,8 +12,8 @@
 flowchart TB
     U[用户] <-->|自然语言与产物预览| H[当前工作台会话]
     H <--> S[Runwove Skill]
-    S <-->|CLI 或 MCP| L[Runwove Local]
-    W[本地 Web] <--> L
+    S <-->|优先 CLI，可选 MCP| L[Runwove Local]
+    L -.->|按需启动| W[本机设置与特殊交互]
     L --> B[包缓存与隔离环境]
     L --> P[项目状态与产物]
     L --> T[已授权工具与服务]
@@ -28,7 +28,7 @@ flowchart TB
 | Runwove Local | 查询订阅、校验和安装资源、匹配能力并绑定工具、准备环境、管理配置、检查权限、记录阶段和产物 | 本地项目是恢复依据。无需把聊天记录、密钥、项目文件或产物交给分发平台 |
 | Runwove Cloud | 发布、发现、订阅、分发、更新、商业授权 | 首期采用 Cloudflare。默认不接收每步任务，不维护本地运行进度 |
 
-本地 Web 仍是独立入口。`pnpm dlx runwove` 启动管理、配置和预览页面，`pnpm dlx runwove mcp` 面向工作台。需要当前会话推理的步骤必须由兼容宿主接手。本地 Web 单独打开时可以查看项目并提示如何继续，不能假定有可用的工作台会话。`connect` 留给后续云端调度，首期无需设备网关或常驻云端连接。
+工作台是日常入口。Local Runtime 可无界面运行，Skill 优先调用可信 CLI，MCP 是可选增强。`pnpm dlx runwove` 打开本机配置，`view` 临时打开作者声明的特殊交互，详见[按需交互与发布者界面](../2027-01-01-runwove-local-web/README.md)。`connect` 留给后续云端调度，首期无需设备网关或常驻云端连接。
 
 ## 两个独立的选择
 

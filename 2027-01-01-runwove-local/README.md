@@ -4,6 +4,8 @@
 
 [设计总览](../2026-12-31-runwove-platform-design/README.md) · [工作台协作](../2026-12-31-runwove-host-first/workbench.md) · [工作流清单](../2026-12-31-runwove-host-first/workflow-spec.md) · [首期里程碑](../2026-12-31-runwove-platform-design/07-validation.md)
 
+Local 在后台按命令工作。项目进度以本机记录为准。工作台负责对话和日常操作，设置和特殊交互见[按需交互与发布者界面](../2027-01-01-runwove-local-web/README.md)。
+
 ## 同一套工作流如何反复使用
 
 订阅一次视频制作工作流，可以分别创建 Flash Share 和 Hobo 两个项目。下次说“继续 Flash Share，改一下第一句”时，入口 Skill 先找本地项目和待办，再按项目记录加载原版工作流。若命中多个同名项目，由用户选择。

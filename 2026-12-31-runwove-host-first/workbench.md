@@ -8,8 +8,10 @@
 
 - **Runwove Skill** 是工作台的一次性安装入口，维护在 `runwove/skills`。它负责引导工作台如何使用 Local，按需读取工作流和已解析的专业技能。
 - **工作流包** 定义创作流程，可以内置领域技能或引用独立发布的版本。订阅更多工作流时，无需把它们的 Skill 全局安装到工作台。
-- **CLI 与 MCP** 访问同一个本地运行时。优先使用宿主已经支持的接口，避免同时派发两次。只有 CLI 时也要能按项目 ID 查询状态和提交结果。
+- **CLI 与 MCP** 访问同一个本地运行时。默认用 CLI，宿主已有 MCP 时可复用，避免同时派发两次。只有 CLI 时也要能按项目 ID 查询状态和提交结果。
 - **Connector** 供云端任务访问已授权设备能力。与当前会话调用 Local 的方向相反，首期不需要启动它。
+
+日常操作在会话内完成，无需配置 MCP、复制续做提示词或查看第二个待办列表。遇到复杂参数或媒体选择时，Skill 可请求[按需交互与发布者界面](../2027-01-01-runwove-local-web/README.md)，等待本机回执再查询同一运行。
 
 ## 视频制作示例
 
@@ -41,9 +43,9 @@ sequenceDiagram
         U->>L: 绑定 MiniMax 密钥和音色
         L-->>H: 仅返回配置就绪状态
     end
-    H->>U: 确认试音范围和预计费用
-    U-->>H: 只批准第一段
-    H->>L: 请求第一段试音
+    H->>U: 建议第一段试音原文
+    L-->>U: 本机平台页展示接收方、原文、音色和预计费用
+    U->>L: 只批准第一段
     L->>T: 发送已授权的文本和音色参数
     T-->>L: 音频及调用回执
     L-->>H: 已保存的产物引用和修订号
@@ -59,7 +61,7 @@ sequenceDiagram
 
 | 方式 | 调用方向 | 适用范围 |
 | --- | --- | --- |
-| 当前会话协作，首选 | 会话通过 MCP 或 CLI 领取任务、回交结果 | 复用用户对话和当前项目上下文。会话退出时保留检查点 |
+| 当前会话协作，首选 | 会话通过 CLI 或已有 MCP 领取任务、回交结果 | 复用用户对话和当前项目上下文。会话退出时保留检查点 |
 | 工作台调用独立工作流 | 会话启动本地 Pipeline，运行时调用选定工具，按需使用已授权的 Provider 连接 | 需要另外配置的模型或工具必须事先展示 |
 | 外部调度独立 Agent，后续 | 运行时通过授权适配器新建任务 | 对接 Codex Exec、SDK 或 WorkBuddy 官方接口。不能假设独立任务能访问现有对话 |
 
@@ -67,7 +69,9 @@ sequenceDiagram
 
 ## CLI 与 MCP 共用的操作语义
 
-本地版用 `runwove mcp` 启动 stdio 服务。[工具和配置](https://github.com/runwove/runwove/blob/main/packages/mcp/README.md)与 [Skill 操作指引](https://github.com/runwove/skills/blob/main/skills/runwove/references/local-mcp.md)分别维护。当前默认范围是本机数据目录下 `projects/` 的直属已登记项目。启动时显式传 `--project` 可改为单一既有项目。宿主通过自己的文件能力创作，工具不开放任意路径读取、通用命令执行或在线订阅。
+[CLI 操作](https://github.com/runwove/skills/blob/main/skills/runwove/references/local-cli.md)覆盖常规流程。用 `project list`、`status` 找回进度，`configure` 补普通参数，`submit` 回交产物。按需使用 `view` 时由命令固定本次修订并等待回执。
+
+以下工具名适用于可选的 MCP 接入。用 `runwove mcp` 启动 stdio 服务。[工具和配置](https://github.com/runwove/runwove/blob/main/packages/mcp/README.md)与 [Skill 操作指引](https://github.com/runwove/skills/blob/main/skills/runwove/references/local-mcp.md)分别维护。当前默认范围是本机数据目录下 `projects/` 的直属已登记项目。启动时显式传 `--project` 可改为单一既有项目。宿主通过自己的文件能力创作，工具不开放任意路径读取、通用命令执行或在线订阅。
 
 | 操作 | 行为 |
 | --- | --- |
@@ -90,7 +94,7 @@ sequenceDiagram
 
 ### 本机试音的交接
 
-本机 Web 的「服务连接」负责接收 MiniMax Key。会话只通过 `workflow_status` 查询能力需求、候选、固定的连接 ID 和当前生效的绑定。进入 `narration` 后建议一小段已审原文，由用户在本机项目里确认音色、发送范围和费用。MCP 与 CLI 不提供密钥录入或付费派发入口。核对状态时，`pending` 对应待审音频，`unresolved` 表示须人工核对，禁止自动重发。详见[服务连接与授权](../2027-01-01-runwove-local/README.md#本机服务连接与授权)。
+本机 Web 的「服务连接」负责接收 MiniMax Key。会话通过 `status` 或 `workflow_status` 查询能力需求、候选、固定的连接 ID 和当前生效的绑定。进入 `narration` 后建议一小段已审原文，由用户在本机项目里确认音色、发送范围和费用。MCP 与 CLI 不提供密钥录入或付费派发入口。核对状态时，`pending` 对应待审音频，`unresolved` 表示须人工核对，禁止自动重发。详见[服务连接与授权](../2027-01-01-runwove-local/README.md#本机服务连接与授权)。
 
 ### 领取与交回示例
 
