@@ -99,6 +99,7 @@ sequenceDiagram
 1. 需要授权时调用 `provider bind`。用户在平台的本机页面核对项目与连接。收到 `authorized` 后重新读取修订与请求 ID。此时不发送文稿。
 2. 进入 `narration` 且用户需要试听时，从 `speech` 读取能力别名和可用产物，按已审文稿位置调用 `provider sample`。Local 展示实际片段、音色、发送范围和估算费用，等待用户单独确认。
 3. 回到原会话查询同一运行。收到 `sampled` 后核对 `pending` 并展示音频，等待审阅。取消或过期只结束当前交互。收到 `check_required` 或回执丢失时先查状态。`unresolved` 表示须人工核对服务记录，禁止自动重发。
+4. 用户要核对时，用最新修订和请求 ID 调用 `provider reconcile`。收到 `acknowledged` 后确认同一运行已解除等待。若用户保留等待或未决记录仍在，暂停推进。核对不代表试音通过。
 
 MCP 仅查询相关状态。唤起[内置确认页](../2027-01-01-runwove-local-web/README.md#项目授权与单次试音)需要已授权访问同一项目的可信 CLI。两者均不接收密钥参数，也不代用户确认。详见[服务连接与授权](../2027-01-01-runwove-local/README.md#本机服务连接与授权)。
 
