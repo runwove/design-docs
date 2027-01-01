@@ -101,6 +101,8 @@
 | `pnpm dlx runwove prepare local:名称@版本` | 预览已安装版本的依赖清单与写入位置，确认后附加 `--allow <planId>`。已就绪直接复用 | 否，准备缺失依赖时访问公共 npm 源 |
 | `pnpm dlx runwove list` | 查看已安装资源、版本与可用状态 | 否 |
 | `pnpm dlx runwove provider add minimax --json` | 临时打开平台连接页，用户在本机填写 Key，保存后只返回状态和连接 ID | 否 |
+| `pnpm dlx runwove provider bind <能力别名> <连接ID>` | 带项目、修订和请求 ID 打开独立授权页。授权不发送文稿 | 否 |
+| `pnpm dlx runwove provider sample <能力别名> <音频产物ID> --from <文稿ID> --line <行号>` | 带项目、修订和请求 ID 打开[单次确认页](../2027-01-01-runwove-local-web/README.md#项目授权与单次试音)。可用 `--start` 和 `--length` 选择片段 | 否，确认后直连服务商 |
 | `pnpm dlx runwove provider list` | 查看本机连接、凭据可读状态和授权数量。录入密钥和单次付费试音通过本机 Web 完成 | 否 |
 | `pnpm dlx runwove doctor` | 检查工具环境、能力、授权、配置和文件完整性，区分当前阻塞与后续缺项 | 否 |
 | `pnpm dlx runwove project create flash-share` | 创建保存产物和运行记录的本地项目，首次运行时核对工作流绑定 | 否 |
