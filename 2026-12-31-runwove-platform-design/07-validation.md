@@ -38,11 +38,11 @@ M1 从本地包开始，换新会话恢复审片。M2 复测跨工作台恢复�
 | 第二个工作流请求使用已配置的同一账号 | 经授权后复用连接，无需重填 Key。拒绝授权不会妨碍原工作流使用 |
 | 项目恢复时原工具不可用 | 说明原因，等待重新绑定。更换后保留文稿，标记受影响的配音、字幕和画面待复核 |
 
-M2 验证 `pnpm dlx runwove` 无需平台账号可启动本地 Web，`mcp` 与 CLI 读写同一份项目状态。没有会话时，Host 的智能任务等待接手。M2 的实机验收尚未开始。
+M2 验证 `pnpm dlx runwove` 无需平台账号可启动本地 Web，`mcp` 与 CLI 读写同一份项目状态。没有会话时，Host 的智能任务等待接手。已验证本地构建产物，公开安装和第二个工作台的验收仍待完成。
 
 ## M1 验证记录
 
-2027-01-01 · [运行时和 CLI](https://github.com/runwove/runwove/tree/a847da2cdb3d11860fdd1155346350dd10ad18b5) · [工作台入口 Skill](https://github.com/runwove/skills/tree/df3971a8fad12e9cf465921d5baee798ad8072ca)
+2027-01-01 · [运行时和 CLI](https://github.com/runwove/runwove/tree/db85dbc17059a20e39728eed53baa86a718e6faa) · [工作台入口 Skill](https://github.com/runwove/skills/tree/fcef05a2b3f4c86ccd7571d425475267c0728ccf)
 
 | 范围 | 已核对 | 还需验证 |
 | --- | --- | --- |
@@ -52,7 +52,16 @@ M2 验证 `pnpm dlx runwove` 无需平台账号可启动本地 Web，`mcp` 与 C
 | 配音 | 运行时宿主接口用虚拟账号、静音 WAV 和模拟回执验证。更换工具重新核验授权，保留已审文稿。重复请求只派发一次。超时或缺词级时间戳时等待人工核对 | 本机凭据界面、真实 Provider、实际试听和费用核验。未向 MiniMax 发出请求 |
 | 交付 | 临时项目用 FFmpeg 生成两秒标题卡，由测试代码模拟审阅。核对 MP4 时长、历史副本和工作流包清单，项目目录不生成 ZIP | 创作者实际审片并核对本机成片与交付路径 |
 
-在独立目录按锁文件离线安装，类型检查、Lint、48 项测试、构建及视频冒烟测试通过。复测时在主仓库运行 `pnpm install --frozen-lockfile`、`pnpm check`、`pnpm build`、`pnpm smoke:video`。视频测试需要 FFmpeg 和 FFprobe。自动化结果单独记录，M1 仍待真实视频跨会话验收。
+视频示例 1.2.0 只交付本机成片。旧版项目继续引用原安装包，不为完成验收而归档用户文件。复测时在主仓库运行 `pnpm install --frozen-lockfile`、`pnpm check`、`pnpm build`、`pnpm smoke:video`。视频测试需要 FFmpeg 和 FFprobe。自动化结果单独记录，M1 仍待真实视频跨会话验收。
+
+## M2 本地工作台验证记录
+
+2027-01-01 · [本地 Web 与 CLI](https://github.com/runwove/runwove/tree/1ea6cc1)
+
+- 在仓库外安装本地打出的三个 npm 包，离线启动 CLI，无需云端账号。浏览器界面和内置示例随 CLI 分发。启动时只绑定本机回环地址，使用临时链接建立会话。
+- 工作流库负责预览与导入。安装计划列出文件、权限变化、工具及环境检查。视频示例包仅含清单、协作指引和写作技能。项目视图读取本机快照，支持审阅、退回、另存和暂停恢复。网页创建的项目位于本机数据目录下的 `projects/`。
+- 类型检查、Lint、52 项测试、构建、视频与浏览器冒烟测试通过。运行 `pnpm smoke:web` 需要 Chromium。临时项目中由浏览器创建运行，CLI 提交文稿，浏览器退回并批准新版本，CLI 读取反馈与审核结果。刷新后可恢复同一运行。跨站请求、无凭证请求、过期审批和损坏快照均被拒绝。
+- 尚未发布 npm 包。未验证公开的 `pnpm dlx runwove`、MCP、第二个工作台接力和真实 Provider。大文件预览需要先校验并读取完整快照，尚未验证长视频的内存与首帧延迟。
 
 ## 后续模式
 
