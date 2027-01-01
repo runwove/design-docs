@@ -88,6 +88,10 @@ sequenceDiagram
 
 工作台主动发起工具调用，Local 返回结果后结束本次请求。需要 AI 时返回 `waiting_host`，直到工作台主动提交。需要用户决定时返回 `waiting_user`。不要假设 MCP 会主动控制对话、自动连续执行或绕开宿主审批。
 
+### 本机试音的交接
+
+本机 Web 的「服务连接」负责接收 MiniMax Key。会话只通过 `workflow_status` 查询能力需求、候选、固定的连接 ID 和当前生效的绑定。进入 `narration` 后建议一小段已审原文，由用户在本机项目里确认音色、发送范围和费用。MCP 与 CLI 不提供密钥录入或付费派发入口。核对状态时，`pending` 对应待审音频，`unresolved` 表示须人工核对，禁止自动重发。详见[服务连接与授权](../2027-01-01-runwove-local/README.md#本机服务连接与授权)。
+
 ### 领取与交回示例
 
 `workflow_status` 返回值节选如下。工作台只使用实际返回的标识和修订。
