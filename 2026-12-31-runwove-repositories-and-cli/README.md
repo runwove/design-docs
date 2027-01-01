@@ -94,8 +94,8 @@
 | `pnpm dlx runwove` | 启动本地服务，输出浏览器访问地址，进入 Runwove Local。可导入工作流、配置模型并执行 | 否 |
 | `pnpm dlx runwove mcp` | 启动本地 MCP Server，供工作台查找、准备和继续工作流 | 否，订阅同步与下载按需联网 |
 | `pnpm dlx runwove connect` | 启动 Connector，显示配对入口，用户授权后上报所选能力并保持连接 | 是，目标设备网关 |
-| `pnpm dlx runwove init` | 在本地初始化工作流项目，Host 模板生成 `runwove.yaml` 和 `WORKFLOW.md` | 否 |
-| `pnpm dlx runwove dev` | 对当前工作流项目启动开发调试环境，查看步骤输入输出、日志和校验错误 | 否 |
+| `pnpm dlx runwove init [目录] [--name 名称]` | 初始化 Host 工作流，生成 `runwove.yaml` 和 `WORKFLOW.md`，保留已有文件 | 否 |
+| `pnpm dlx runwove dev [目录]` | 查看阶段指引、输入、预期产物、校验结果与日志，可从选定阶段创建调试项目。加 `--once` 单次检查后退出 | 否 |
 | `pnpm dlx runwove install <source>` | 从目录、ZIP 或已授权的注册中心准备资源，安装前核对来源和变更计划 | 仅远程来源需要 |
 | `pnpm dlx runwove list` | 查看已安装资源、版本与可用状态 | 否 |
 | `pnpm dlx runwove doctor` | 检查工具环境、能力、授权、配置和文件完整性，区分当前阻塞与后续缺项 | 否 |
