@@ -66,16 +66,22 @@ TypeScript 在根目录和所有直接声明它的子包中精确锁定为 `6.0.
 
 ## 开发与发布流程
 
-| 命令 | 计划行为 |
+| 命令 | 行为 |
 | --- | --- |
 | `pnpm lint` / `pnpm lint:fix` | 执行 ESLint，提交前由 simple-git-hooks 调用 nano-staged 检查暂存文件 |
 | `pnpm typecheck` | 递归执行各包的类型检查，库和 CLI 运行 `tsc --noEmit`，Vue 应用运行 `vue-tsc --noEmit` |
 | `pnpm test` | 执行 `vitest run` |
 | `pnpm check` | 顺序执行类型检查、Lint 和测试 |
 | `pnpm build` | 用 `pnpm -r run build` 调度，分别执行 obuild 和 Web 构建 |
-| `pnpm release` | 用 `bumpp -r` 统一更新版本，确认版本变更后提交并推送版本标签 |
+| `pnpm package:preview` | 递归构建，核对四个 npm 包，输出可移到其他目录的本机安装包和说明 |
+| `pnpm smoke:package` | 构建后在 Linux 临时注册表中验证 dlx 启动、示例安装、CLI 与 MCP 查找 |
+| `pnpm release` | 由 bumpp 的递归配置统一更新根、应用及四个包的版本，签名提交并推送签名标签 |
 
-发布工作流由 `v*` 标签触发。CI 按锁文件安装，执行检查和构建，核对待发布 npm 包内容，再执行 `pnpm -r publish --access public --no-git-checks`。仓库根、内部应用和不对外发布的包设为 `private: true`。普通分支推送不发布 npm 包。首次正式发布前还需要验证 npm 授权、版本标签和从打包产物启动 CLI 的完整流程。
+[日常检查](https://github.com/runwove/runwove/blob/main/.github/workflows/checks.yaml)在主分支和拉取请求上运行。Node.js 24、26 分别按锁文件安装依赖，执行检查、构建、MCP 和独立安装测试。pnpm 版本仅从根目录的 `packageManager` 读取。
+
+[发布流程](https://github.com/runwove/runwove/blob/main/.github/workflows/release.yaml)只由 `v*` 标签触发。复用日常检查后，在单独的发布任务重建并检查包内容。拒绝占位版本 `0.0.0`、标签与版本不一致、工作区版本不一致、公开包集合变化、运行依赖指向私有包和意外文件。四个包均核对 MIT 声明及许可文件。执行 `pnpm -r publish --access public --no-git-checks --tag "$tag"`，预发布版本用 `next`，稳定版本用 `latest`。
+
+只有发布任务申请 OIDC 身份令牌。首次发版前确认裸包及作用域权限、四个包的 [npm Trusted Publisher](https://docs.npmjs.com/trusted-publishers/) 配置与 `runwove/runwove` 仓库的 `release.yaml` 对应。发布后再从公共注册表复测。独立预览包可供试用，不能据此判断 npm 权限已就绪。
 
 ## 最小样例验证
 
