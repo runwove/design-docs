@@ -94,7 +94,7 @@ sequenceDiagram
 
 ### 本机试音的交接
 
-本机 Web 的「服务连接」负责接收 MiniMax Key。会话通过 `status` 或 `workflow_status` 查询能力需求、候选、固定的连接 ID 和当前生效的绑定。进入 `narration` 后建议一小段已审原文，由用户在本机项目里确认音色、发送范围和费用。MCP 与 CLI 不提供密钥录入或付费派发入口。核对状态时，`pending` 对应待审音频，`unresolved` 表示须人工核对，禁止自动重发。详见[服务连接与授权](../2027-01-01-runwove-local/README.md#本机服务连接与授权)。
+用户希望添加 MiniMax 连接时，Skill 调用 `provider add minimax --json` 唤起独立的本机页面。密钥仅在平台页面输入。保存后核对连接标识与本机可读状态。会话通过 `status` 或 `workflow_status` 查询能力需求、候选、固定的连接 ID 和当前生效的绑定。进入 `narration` 后建议一小段已审原文，由用户在本机项目里确认音色、发送范围和费用。MCP 和 CLI 都不接收密钥参数或直接派发付费请求。核对状态时，`pending` 对应待审音频，`unresolved` 表示须人工核对，禁止自动重发。详见[服务连接与授权](../2027-01-01-runwove-local/README.md#本机服务连接与授权)。
 
 ### 领取与交回示例
 
