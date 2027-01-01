@@ -67,15 +67,19 @@ sequenceDiagram
 
 ## CLI 与 MCP 共用的操作语义
 
-以下为 MCP 工具名建议，CLI 提供对应操作时沿用相同的结果结构。Local 只返回当前用户有权访问的内容。
+本地版用 `runwove mcp` 启动 stdio 服务。[工具和配置](https://github.com/runwove/runwove/blob/main/packages/mcp/README.md)与 [Skill 操作指引](https://github.com/runwove/skills/blob/main/skills/runwove/references/local-mcp.md)分别维护。当前默认范围是本机数据目录下 `projects/` 的直属已登记项目。启动时显式传 `--project` 可改为单一既有项目。宿主通过自己的文件能力创作，工具不开放任意路径读取、通用命令执行或在线订阅。
 
 | 操作 | 行为 |
 | --- | --- |
-| `workflow_search` / `workflow_get` | 优先项目固定版本、本地安装和已订阅项。名称冲突时展示作者和版本，未命中时不自动安装市场同名包 |
-| `workflow_prepare` | 返回环境差异、能力缺口、候选工具、Provider 就绪状态和所需权限。安装批准绑定包摘要和计划，计划变化重新确认 |
+| `workflow_search` / `workflow_get` | 优先项目固定版本和本地安装，订阅查询留到云端接入。名称冲突时展示作者和版本，未命中时不自动安装市场同名包 |
+| `workflow_prepare` | 返回环境差异、能力缺口、候选工具、Provider 就绪状态和所需权限。仅启动时指定了 `--source` 才能预览安装源并用 `workflow_install` 执行。安装批准绑定包摘要和计划，计划变化重新确认 |
 | `workflow_run` | 校验项目和输入，创建运行，返回当前任务或阻塞原因。新建、继续同一项目必须区分 |
 | `workflow_status` / `workflow_resume` | 查询或恢复当前修订的待办项。用户反馈和审批显式绑定产物版本 |
-| `workflow_submit` | 工作台回交结构化结果或产物引用。Local 校验并落盘后返回下一步和最新修订号 |
+| `workflow_submit` | 工作台回交项目内相对路径和产物 ID，Local 校验文件和快照后返回待审修订号 |
+| `workflow_review` | 把用户的决定绑定到 `pending.id` 和 `pending.revision`。拒绝错版、过期或已改动的审批 |
+| `workflow_configure` / `workflow_stage` | 更新普通参数或切换当前阶段 |
+| `workflow_pause` / `workflow_finish` | 保存暂停状态或检查交付条件并结束 |
+| `artifact_get` / `artifact_impact` | 按修订读取已校验的小型文本快照，或查询返工影响 |
 | `workflow_result` / `workflow_cancel` | 读取产物清单或取消剩余工作。取消不清理已交付文件 |
 | `skill_get` | 按当前阶段的别名读取已授权的内置或锁定版本技能 |
 
@@ -85,40 +89,39 @@ sequenceDiagram
 
 ### 领取与交回示例
 
+`workflow_status` 返回值节选如下。工作台只使用实际返回的标识和修订。
+
 ```json
 {
-  "runId": "run-42",
-  "projectId": "flash-share",
+  "projectId": "fa632d30-484d-4d2d-ac99-dcd528a71aae",
+  "runId": "222f18fe-221c-48f2-ac2e-68ac115b26af",
   "status": "waiting_host",
   "stageId": "script",
-  "requestId": "req-17",
+  "requestId": "db3f601c-835f-43c8-bbf5-86340fb7ad2e",
   "revision": 3,
   "task": {
     "instructions": "根据已确认素材生成口播稿，向用户展示。",
-    "skill": "writing",
-    "expectedArtifact": "script"
+    "stages": ["script", "storyboard", "narration", "render"],
+    "skills": ["writing"],
+    "expectedArtifacts": ["script"]
   }
 }
 ```
 
+宿主先保存本机文件，再将以下参数交给 `workflow_submit`。每次只登记一份待审产物。
+
 ```json
 {
-  "runId": "run-42",
-  "stageId": "script",
-  "requestId": "req-17",
+  "projectId": "fa632d30-484d-4d2d-ac99-dcd528a71aae",
+  "runId": "222f18fe-221c-48f2-ac2e-68ac115b26af",
+  "requestId": "db3f601c-835f-43c8-bbf5-86340fb7ad2e",
   "revision": 3,
-  "artifacts": [
-    {
-      "id": "script-v1",
-      "kind": "markdown",
-      "title": "第一版口播稿",
-      "path": "文稿.md",
-      "mimeType": "text/markdown",
-      "requiresReview": true
-    }
-  ]
+  "id": "script",
+  "path": "文稿.md"
 }
 ```
+
+先展示新回执中的待审内容，用户确认后才调用 `workflow_review`。使用最新的四个运行标识字段，另传 `id`、`artifactRevision` 和 `decision`。暂停和恢复会改变运行修订号，审核目标仍取 `pending.revision`。如果已在 Web 完成审阅，会话直接刷新状态。
 
 身份由本地连接与已授权工作区确定，消息中的 ID 不能替代权限检查。Local 校验路径在项目范围内、文件存在且类型匹配，然后将状态更新到下一修订。相同请求和结果重复提交时返回原回执。旧修订提交不同内容时拒绝覆盖，要求重新读取状态。
 
