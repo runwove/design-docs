@@ -92,6 +92,8 @@
 | 命令 | 行为和可见结果 | 需要连接平台 |
 | --- | --- | --- |
 | `pnpm dlx runwove` | 打开本机设置，日常会话无需启动 | 否 |
+| `runwove setup [--source 技能目录]` | 从稳定 CLI 安装[工作台入口技能](../2026-12-31-runwove-host-first/workbench.md#首次接入工作台)，固定启动脚本位置 | 否，省略本地来源时访问 GitHub |
+| `pnpm dlx runwove install builtin:video-production` | 预览内置视频示例，确认计划后才安装 | 否 |
 | `pnpm dlx runwove view <ID> --project <目录> --json` | 为当前阶段临时打开一个声明式界面，返回交互结果 | 否 |
 | `pnpm dlx runwove mcp` | 启动本地 MCP Server，供工作台查找、准备和继续工作流 | 否，订阅同步与下载按需联网 |
 | `pnpm dlx runwove connect` | 启动 Connector，显示配对入口，用户授权后上报所选能力并保持连接 | 是，目标设备网关 |
