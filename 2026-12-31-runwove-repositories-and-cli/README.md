@@ -115,7 +115,8 @@
 | `pnpm dlx runwove import [工程] [--output 新目录] [--name 名称]` | 预览工程线索和完整草稿。作者确认后附加 `--allow <planId>` 保存 | 否 |
 | `pnpm dlx runwove run runwove.yaml` | 执行指定清单，需要会话时返回待接手任务。单文件 Pipeline 也可用 `run workflow.yaml` | 否 |
 | `pnpm dlx runwove validate` | 校验当前项目的定义、输入输出、能力声明与本地引用，报告文件和字段，不触发推理 | 否 |
-| `pnpm dlx runwove pack` | 校验并打包当前项目，输出可分发的 ZIP，排除凭据、历史和临时产物 | 否 |
+| `pnpm dlx runwove pack <源目录> --check` | [打包前检查](../2026-12-31-runwove-host-first/workflow-spec.md#打包前检查)，返回入包文件、总大小、内容摘要与问题位置 | 否 |
+| `pnpm dlx runwove pack <源目录> --output <新ZIP>` | 重新检查独立工作流源目录，生成本地 ZIP。可附加 `--allow <digest>` 绑定已核对的内容 | 否 |
 | `pnpm dlx runwove publish` | 通过 Client 向目标注册中心提交校验后的版本，返回版本标识和分享链接 | 是，目标注册中心 |
 
 ### 同一份本地状态
@@ -161,6 +162,6 @@
 2. 用预装 CLI、本地模型和自包含示例，断开 Runwove Cloud，通过 CLI 导入工作流目录和等价 ZIP，在会话内生成和交付结果。另验本机设置及按需界面。
 3. 验证 Host 项目退出会话后可继续。托管执行上线后，用同一份样例与固定模拟模型，在本地及云端运行，比较步骤顺序、审批状态、输出结构和错误码。
 4. 设备网关上线后，只执行 `connect` 时，验证云端可派发已授权推理请求，设备不会下载完整工作流包。撤销配对后不再接受新任务。
-5. 检查 `pack` 的文件清单及公开发布清单，确保它们分别排除用户凭据和私有工作区包。
+5. 检查 `pack --check` 和实际 ZIP 的文件与内容摘要一致。用模拟凭据验证阻断和脱敏，人工核对误收录的用户资料。单独验证 npm 发布清单不含私有工作区包。
 
 主仓库及首批四个公开包 `runwove`、`@runwove/schema`、`@runwove/runtime-local`、`@runwove/mcp` 使用 [MIT](https://github.com/runwove/runwove/blob/main/LICENSE)。仓库根与本地 Web 应用保持私有包标记，Web 构建结果随 CLI 分发。其他仓库、商标规则、第三方工作流授权和云端服务条款分别确定。各模块属于目标规划，首期可以按实际需要逐步拆包。
