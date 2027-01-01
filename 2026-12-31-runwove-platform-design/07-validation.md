@@ -80,6 +80,14 @@ M2 验证 `pnpm dlx runwove` 无需平台账号可启动本地 Web，`mcp` 与 C
 - 在独立普通用户目录中导入正式 ZIP，分别提交、审核提纲和短文并完成运行。正式包仅含清单和协作指引。测试模拟创作与用户审批，不调用 AI 服务。
 - 类型检查、Lint、57 项测试、构建和 `pnpm smoke:author`、`pnpm smoke:web`、`pnpm smoke:mcp`、`pnpm smoke:video` 通过。仓库外离线安装四个本地 npm 包，在中文目录验证默认路径、`dev --once` 缺项及就绪退出码和 ZIP 内容。尚未发布 npm 版本。
 
+## M2 本机依赖验证记录
+
+2027-01-01 · [依赖准备](https://github.com/runwove/runwove/tree/e14ee8b) · [Skill 指引](https://github.com/runwove/skills/tree/27409d1)
+
+- Linux x64、Node.js 26.13.0、本机 pnpm 12.16.1。工作流在渲染阶段声明依赖，前一阶段可继续。浏览器先取消再确认，真实下载两个公共 npm 包，未执行包清单中故意失败的安装脚本。离线 CLI 在 PATH 为空时复用，核对直接与传递依赖的模块解析路径。
+- 改写依赖后 MCP 检出变化，重新取得计划并重建。确认原目录未被覆盖，渲染阶段恢复就绪。另用错误 SHA-512 验证安装失败且没有可用缓存。
+- 类型检查、Lint、67 项测试、构建和 `pnpm smoke:environment`、`smoke:author`、`smoke:web`、`smoke:mcp`、`smoke:video` 均通过。四个本地 npm 包在仓库外离线安装后验证计划预览。视频回归验证成片未进入工作流包。未验证真实第三方工具执行、其他操作系统或首次使用者独立操作。
+
 ## 后续模式
 
 P1 用输入固定的模拟模型验证 Pipeline 顺序执行、输入输出、人工审批与子流程。P2 让 Hybrid 在 `host.task` 处交给工作台，再返回 Runtime 继续执行。下列云端演示仅适用于未来可选的托管执行，不阻塞 Host 首期交付。

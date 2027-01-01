@@ -73,6 +73,7 @@ sequenceDiagram
 | --- | --- |
 | `workflow_search` / `workflow_get` | 优先项目固定版本和本地安装，订阅查询留到云端接入。名称冲突时展示作者和版本，未命中时不自动安装市场同名包 |
 | `workflow_prepare` | 返回环境差异、能力缺口、候选工具、Provider 就绪状态和所需权限。仅启动时指定了 `--source` 才能预览安装源并用 `workflow_install` 执行。安装批准绑定包摘要和计划，计划变化重新确认 |
+| `environment_plan` / `environment_prepare` | 通过固定版本查询本机依赖。缺失或损坏时单独展示依赖列表、pnpm、网络源和本机目录。用户同意后携带对应计划 ID 执行，完成后重新读取运行状态 |
 | `workflow_run` | 校验项目和输入，创建运行，返回当前任务或阻塞原因。新建、继续同一项目必须区分 |
 | `workflow_status` / `workflow_resume` | 查询或恢复当前修订的待办项。用户反馈和审批显式绑定产物版本 |
 | `workflow_submit` | 工作台回交项目内相对路径和产物 ID，Local 校验文件和快照后返回待审修订号 |

@@ -97,6 +97,7 @@
 | `pnpm dlx runwove init [目录] [--name 名称]` | 初始化 Host 工作流，生成 `runwove.yaml` 和 `WORKFLOW.md`，保留已有文件 | 否 |
 | `pnpm dlx runwove dev [目录]` | 查看阶段指引、输入、预期产物、校验结果与日志，可从选定阶段创建调试项目。加 `--once` 单次检查后退出 | 否 |
 | `pnpm dlx runwove install <source>` | 从目录、ZIP 或已授权的注册中心准备资源，安装前核对来源和变更计划 | 仅远程来源需要 |
+| `pnpm dlx runwove prepare local:名称@版本` | 预览已安装版本的依赖清单与写入位置，确认后附加 `--allow <planId>`。已就绪直接复用 | 否，准备缺失依赖时访问公共 npm 源 |
 | `pnpm dlx runwove list` | 查看已安装资源、版本与可用状态 | 否 |
 | `pnpm dlx runwove doctor` | 检查工具环境、能力、授权、配置和文件完整性，区分当前阻塞与后续缺项 | 否 |
 | `pnpm dlx runwove project create flash-share` | 创建保存产物和运行记录的本地项目，首次运行时核对工作流绑定 | 否 |
