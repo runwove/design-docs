@@ -112,7 +112,7 @@
 | `pnpm dlx runwove run @imba97/video-production` | 按已安装的标识启动工作流，存在歧义时由用户选择 | 否 |
 | `pnpm dlx runwove status` | 查看当前项目、运行、待审产物与阻塞原因 | 否 |
 | `pnpm dlx runwove resume flash-share` | 核对固定版本和最新修订，恢复未完成的运行 | 否，后续操作按需联网 |
-| `pnpm dlx runwove import` | 从已有工程生成工作流清单草稿，作者确认后再保存 | 否 |
+| `pnpm dlx runwove import [工程] [--output 新目录] [--name 名称]` | 预览工程线索和完整草稿。作者确认后附加 `--allow <planId>` 保存 | 否 |
 | `pnpm dlx runwove run runwove.yaml` | 执行指定清单，需要会话时返回待接手任务。单文件 Pipeline 也可用 `run workflow.yaml` | 否 |
 | `pnpm dlx runwove validate` | 校验当前项目的定义、输入输出、能力声明与本地引用，报告文件和字段，不触发推理 | 否 |
 | `pnpm dlx runwove pack` | 校验并打包当前项目，输出可分发的 ZIP，排除凭据、历史和临时产物 | 否 |
@@ -125,7 +125,7 @@
 ### 作者开发与导入
 
 - `init` 建立工作流源码目录，`project create` 建立使用者的创作项目。安装已经封装的目录或 ZIP 使用 `install`。
-- `import` 面向已有工程。以视频工程为例，在用户选择的目录内检查 `AGENTS.md`、`CLAUDE.md`、`.agents/skills/`、脚本入口、包清单和 README，生成环境、技能与配置声明草稿。排除密钥、素材、用户记忆和历史产物，不运行发现的脚本。此项作为后续开发辅助功能。
+- `import` 用于[从已有工程起草工作流](../2026-12-31-runwove-host-first/workflow-spec.md#从已有工程起草工作流)。按已知路径静态提取声明候选，只在原工程之外生成新文件。
 - `dev` 直接读取本地源码，修改指引、技能或工具后重新校验再试跑，无需反复打包。工具或权限发生变化时重新检查授权，已安装版本继续保持只读。
 - 更新前对比新增或移除的技能、工具、配置、依赖和权限。单独提示网络访问、费用和凭据范围变化，明确哪些项目仍锁定旧版本。
 
@@ -134,7 +134,7 @@
 - **工作台用户**：安装一次 Runwove Skill，在会话点名工作流。Skill 经 CLI 或 MCP 调用 Local。运行本地包无需 `connect`。
 
 - **使用者**在会话中提供普通输入、审阅产物并完成交付。无参数命令用于本机配置，特殊交互由 Skill 按需打开。
-- **作者**：`init → dev → validate → run → pack` 都能在本地完成。需要分享时再执行 `publish`。发布不自动开启设备连接。
+- **作者**：用 `init` 从模板创建，或用 `import` 从现有工程起草。补充业务流程后在本地完成调试、校验、试跑和打包。需要分享时再执行 `publish`。发布不自动开启设备连接。
 - **云端使用者**：执行 `connect` 后在平台选择工作流和已授权设备。配对只授予选中的能力，不自动上传本地项目、历史记录或模型密钥。
 
 “无需连接平台”指不依赖 Runwove Cloud 账号或服务。首次通过 `pnpm dlx` 获取包、访问远程模型和调用网络工具仍可能需要联网。若要完全离线，需提前准备 CLI、模型、依赖和资源。

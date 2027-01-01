@@ -74,10 +74,11 @@ TypeScript 在根目录和所有直接声明它的子包中精确锁定为 `6.0.
 | `pnpm check` | 顺序执行类型检查、Lint 和测试 |
 | `pnpm build` | 用 `pnpm -r run build` 调度，分别执行 obuild 和 Web 构建 |
 | `pnpm package:preview` | 递归构建，核对四个 npm 包，获取并校验固定版 Skill，生成安装说明和依赖锁，在临时目录验证首次安装与恢复 |
+| `pnpm smoke:author` | 临时工程静态导入、调试界面、MCP 协作、打包、重装与运行技能校验 |
 | `pnpm smoke:package` | 构建后在 Linux 临时注册表中验证 dlx 启动、示例安装、CLI 与 MCP 查找 |
 | `pnpm release` | 由 bumpp 的递归配置统一更新根、应用及四个包的版本，签名提交并推送签名标签 |
 
-[日常检查](https://github.com/runwove/runwove/blob/main/.github/workflows/checks.yaml)在主分支和拉取请求上运行。Node.js 24、26 分别按锁文件安装依赖，执行检查、构建、MCP 和独立安装测试。pnpm 版本仅从根目录的 `packageManager` 读取。
+[日常检查](https://github.com/runwove/runwove/blob/main/.github/workflows/checks.yaml)在主分支和拉取请求上运行。Node.js 24、26 分别按锁文件安装依赖，执行检查、构建、MCP 和独立安装测试。Node.js 24 还验证本机设置、临时界面、桌面唤起与作者流程。pnpm 版本仅从根目录的 `packageManager` 读取。
 
 [发布流程](https://github.com/runwove/runwove/blob/main/.github/workflows/release.yaml)只由 `v*` 标签触发。复用日常检查后，在单独的发布任务重建并检查包内容。拒绝占位版本 `0.0.0`、标签与版本不一致、工作区版本不一致、公开包集合变化、运行依赖指向私有包和意外文件。四个包均核对 MIT 声明及许可文件。执行 `pnpm -r publish --access public --no-git-checks --tag "$tag"`，预发布版本用 `next`，稳定版本用 `latest`。
 
