@@ -171,6 +171,14 @@ M2 验证用户无需平台账号和常驻网页即可在会话中使用 Skill �
 
 [首次 CI](https://github.com/runwove/runwove/actions/runs/53164806424) 中 Node.js 26 的合并检查返回 1，公开页面未显示具体断言。对同一提交全新安装，限制为两核执行完整检查，再用六组随机顺序复测，均未复现。后续[单独显示各检查步骤](https://github.com/runwove/runwove/commit/f77425e)，保持原命令、执行顺序和失败条件。
 
+## M2 CLI 内置入口技能与断网安装
+
+2027-01-02 · [实现](https://github.com/runwove/runwove/tree/d5bcda0) · [技能来源](https://github.com/runwove/skills/tree/eed3ea5/skills/runwove) · [接入说明](https://github.com/runwove/skills/tree/a3ee75e) · [CI](https://github.com/runwove/runwove/actions/runs/53165870487)
+
+- Linux 上 Node.js 24.24.0 和 26.13.0 各通过类型检查、Lint 和 109 项测试。Node.js 26 通过九组端到端检查，临时注册表验证从实际打包的 CLI 安装入口技能，并用生成的启动脚本再次核对。
+- 在独立中文路径解压预览包，联网冻结安装依赖后，用单独的无网络命名空间验证首次接入、重复接入、导入已有工程、预检、打包、安装和运行。CLI 包含三份文档，预览目录不再重复放置。视频示例 ZIP 仍只含工作流清单、指引和一份写作技能。
+- 从两个已提交版本复核同步命令及摘要，验证拒绝浮动引用和非提交对象，保留工作目录改动。安装测试覆盖文件被篡改、目录链接及同名技能冲突。未改动真实用户的工作台配置。首次从 npm 获取第三方依赖和完整断网部署仍需区分。
+
 ## 后续模式
 
 P1 用输入固定的模拟模型验证 Pipeline 顺序执行、输入输出、人工审批与子流程。P2 让 Hybrid 在 `host.task` 处交给工作台，再返回 Runtime 继续执行。下列云端演示仅适用于未来可选的托管执行，不阻塞 Host 首期交付。

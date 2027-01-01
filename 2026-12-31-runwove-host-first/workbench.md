@@ -15,15 +15,15 @@
 
 ## 首次接入工作台
 
-本机预览版将四个本地 npm 包、依赖锁与固定版官方 Skill 放在同一目录。用户决定在当前账号安装入口技能后，在准备保留的预览目录执行以下命令。
+本机预览版包含四个本地 npm 包与依赖锁。固定版官方 Skill 随 CLI 包提供。用户决定在当前账号安装入口技能后，在准备保留的预览目录执行以下命令。
 
 ```sh
 pnpm install --frozen-lockfile --ignore-scripts
 pnpm run setup:skill
 ```
 
-- 首步下载第三方依赖。第二步使用 `runwove setup --source ./skill`，离线验证三份 Markdown 后安装到 `~/.agents/skills/runwove`。[Codex](https://developers.openai.com/codex/skills/) 和 [OpenCode](https://opencode.ai/docs/skills/) 都支持此用户级位置。其他工作台需按其实际发现规则接入。CLI 和 MCP 用户可以跳过技能安装。
-- 已通过其他方式稳定安装 CLI 时，`runwove setup` 从 GitHub 取得固定提交的三份文件。在线和离线来源都要核对 SHA-256，只使用入口及 CLI、MCP 参考文档。位置由当前用户主目录决定，拒绝链接和不同的同名技能。临时目录在技能搜索目录之外，准备完整后一次移入。
+- 首步下载第三方依赖。第二步使用 `runwove setup`，离线验证 CLI 包内的三份 Markdown 后安装到 `~/.agents/skills/runwove`。[Codex](https://developers.openai.com/codex/skills/) 和 [OpenCode](https://opencode.ai/docs/skills/) 都支持此用户级位置。其他工作台需按其实际发现规则接入。CLI 和 MCP 用户可以跳过技能安装。
+- 已通过其他方式稳定安装 CLI 时，直接执行 `runwove setup`。也可通过 `--source <本地目录>` 提供同一版本。两种方式都按 CLI 固定的 SHA-256 校验入口及 CLI、MCP 参考文档。缺失或不匹配时停止，不联网下载替换内容。位置由当前用户主目录决定，拒绝链接和不同的同名技能。临时目录在技能搜索目录之外，准备完整后一次移入。
 - CLI 在技能下生成 `scripts/runwove.mjs`，指向当前 CLI。工作台按已加载技能的位置解析启动脚本，无需用户手传路径。不要从会话工作目录猜测脚本位置。安装不改 MCP 配置、工作流或项目。临时 dlx 缓存可能被清理，日常使用应保留稳定安装目录。
 - 相同文件与 CLI 再次安装返回 `ready`，首次成功返回 `installed`。发现本地编辑、其他版本或迁移目录时停止，提示用户移出旧版备份。移出入口技能会保留已有项目与产物。
 - 用户点名内置视频示例时，先用 `install builtin:video-production --json` 核对安装计划，得到用户同意后附加 `--allow <planId>`。导入的来源与辅助页面使用的内置包一致。首次使用后按项目名继续，仍需核对版本、摘要、运行和修订。

@@ -73,16 +73,21 @@ TypeScript 在根目录和所有直接声明它的子包中精确锁定为 `6.0.
 | `pnpm test` | 执行 `vitest run` |
 | `pnpm check` | 顺序执行类型检查、Lint 和测试 |
 | `pnpm build` | 用 `pnpm -r run build` 调度，分别执行 obuild 和 Web 构建 |
-| `pnpm package:preview` | 递归构建，核对四个 npm 包，获取并校验固定版 Skill，生成安装说明和依赖锁，在临时目录验证首次安装与恢复 |
+| `pnpm skill:sync <完整提交SHA> [技能仓库路径]` | 从本地技能仓库同步已审核的三个文件和版本记录 |
+| `pnpm package:preview` | 递归构建，核对四个 npm 包，校验 CLI 内置的固定版 Skill，生成安装说明和依赖锁，在临时目录验证首次安装与恢复 |
 | `pnpm smoke:author` | 临时工程静态导入、调试界面、MCP 协作、打包、重装与运行技能校验 |
-| `pnpm smoke:package` | 构建后在 Linux 临时注册表中验证 dlx 启动、示例安装、CLI 与 MCP 查找 |
+| `pnpm smoke:package` | 构建后在 Linux 临时注册表中验证 dlx 启动、离线技能安装、重复接入、示例安装、CLI 与 MCP 查找 |
 | `pnpm release` | 由 bumpp 的递归配置统一更新根、应用及四个包的版本，签名提交并推送签名标签 |
 
 [日常检查](https://github.com/runwove/runwove/blob/main/.github/workflows/checks.yaml)在主分支和拉取请求上运行。Node.js 24、26 分别按锁文件安装依赖，执行检查、构建、MCP 和独立安装测试。Node.js 24 还验证本机设置、临时界面、桌面唤起与作者流程。pnpm 版本仅从根目录的 `packageManager` 读取。
 
 [发布流程](https://github.com/runwove/runwove/blob/main/.github/workflows/release.yaml)只由 `v*` 标签触发。复用日常检查后，在单独的发布任务重建并检查包内容。拒绝占位版本 `0.0.0`、标签与版本不一致、工作区版本不一致、公开包集合变化、运行依赖指向私有包和意外文件。四个包均核对 MIT 声明及许可文件。执行 `pnpm -r publish --access public --no-git-checks --tag "$tag"`，预发布版本用 `next`，稳定版本用 `latest`。
 
-[预览构建](https://github.com/runwove/runwove/blob/main/scripts/preview.ts)使用独立技能仓库的固定版本。默认从 GitHub 读取，`RUNWOVE_SKILL_SOURCE` 可指定与固定摘要一致的本地目录。入口技能放在预览目录的 `skill/`，与 npm 包和工作流示例 ZIP 分开。标签发布任务重建后执行带版本校验的 `pnpm smoke:package`，无需为发布 npm 重新下载技能或制作本机预览包。
+### 入口技能版本和分发
+
+官方入口 Skill 在 [runwove/skills](https://github.com/runwove/skills) 独立维护。维护者先审核目标提交，再在主仓库执行 `pnpm skill:sync <完整提交SHA>`。默认读取同级 `../skills`，按指定 Git 提交取出三份普通文档，忽略工作目录改动和附带脚本。原有快照或锁文件已修改时停止。核对 `packages/cli/skill/` 与[版本记录](https://github.com/runwove/runwove/blob/main/packages/cli/src/skill-lock.json)的差异后一起提交。版本记录包含来源提交和统一 LF 换行后的逐文件 SHA-256。
+
+CLI 包只附带 `SKILL.md`、`references/local-cli.md` 和 `references/local-mcp.md` 三份入口技能文档，启动脚本由安装命令在用户本机生成。工作流 ZIP 仍只携带该工作流声明的专业技能。[预览构建](https://github.com/runwove/runwove/blob/main/scripts/preview.ts)直接复用 CLI 内的快照。设置 `RUNWOVE_SKILL_SOURCE` 可额外核对本机技能目录。常规构建和安装均无需连接技能仓库，首次获取 npm 依赖可能需要联网。
 
 只有发布任务申请 OIDC 身份令牌。首次发版前确认裸包及作用域权限、四个包的 [npm Trusted Publisher](https://docs.npmjs.com/trusted-publishers/) 配置与 `runwove/runwove` 仓库的 `release.yaml` 对应。发布后再从公共注册表复测。独立预览包可供试用，不能据此判断 npm 权限已就绪。
 
