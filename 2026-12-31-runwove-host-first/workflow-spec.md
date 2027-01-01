@@ -25,6 +25,12 @@ video-production/
 
 以目录开发，也可以打成标准 ZIP，根目录直接包含一个 `runwove.yaml`。包内路径相对清单解析。`WORKFLOW.md` 描述阶段、完成条件、用户介入和返工方式。`SKILL.md` 描述当前阶段用到的专业做法。官方 Runwove Skill 单独安装，不复制到每个工作流里。
 
+### 工作流和运行产物的边界
+
+作者从独立源目录打包工作流，只选择清单、协作指引、已声明的技能、工具、模板、静态资源和必要的说明与锁文件。禁止将用户项目目录当作工作流源目录。`artifacts` 和 `outputs` 描述产物规格，不是打包时选取文件的规则。
+
+每次运行的输入、文稿、分镜、成片 MP4 和审阅记录保存在用户本机。工作台按项目提供本地预览和交付，工作流发布、更新和订阅均不携带这些数据。视频流程以交付本机成片为终点。其他工作流如有独立的文件归档需求，须声明归档能力，由用户明确发起和选择文件，归档结果也不进入工作流包。
+
 ## 示例：视频制作
 
 下例演示清单字段，引用的文件由作者提供。配音要求工具支持个人音色和词级时间戳，推荐 MiniMax 工具，允许用户选择满足相同要求的实现。示例使用已激活的个人音色，创建新克隆音色应有独立的素材授权、配置和付费确认。
@@ -114,10 +120,8 @@ artifacts:
   cover: { type: image, title: 封面 }
   preview: { type: video, title: 审片预览 }
   final: { type: video, title: 成片 }
-  project: { type: archive, title: 项目文件 }
 outputs:
   video: { type: file, artifact: final }
-  archive: { type: file, artifact: project }
 ```
 
 对应的 `WORKFLOW.md` 由作者用自然语言编写。下面是与清单配套的节选。
@@ -139,7 +143,7 @@ outputs:
 
 ## render
 检查 FFmpeg 和 FFprobe，调用获准的 render 工具。展示封面和审片预览。
-确认后交付 final 和 project。修改文稿时先列出受影响的音频和画面。
+确认后交付本机的 final 文件和保存路径。修改文稿时先列出受影响的音频和画面。
 公开投稿另行授权。
 ```
 
