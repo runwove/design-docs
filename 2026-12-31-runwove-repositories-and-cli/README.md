@@ -105,7 +105,9 @@
 | `pnpm dlx runwove install <source>` | 从目录、ZIP 或已授权的注册中心准备资源，安装前核对来源和变更计划 | 仅远程来源需要 |
 | `pnpm dlx runwove prepare local:名称@版本` | 预览已安装版本的依赖清单与写入位置，确认后附加 `--allow <planId>`。已就绪直接复用 | 否，准备缺失依赖时访问公共 npm 源 |
 | `runwove list [查找词] --json` | 列出本机工作流。按标题、名称或名称加版本精确查找，同名候选全部保留 | 否 |
-| `runwove inspect local:名称@版本 --json` | 校验所选包的完整摘要，返回工作流标识、清单和阶段 | 否 |
+| `runwove inspect local:名称@版本 --json` | 校验所选包的完整摘要，返回工作流标识、清单、阶段和本机已保存的新项目默认值 | 否 |
+| `runwove defaults save <字段> --project <目录>` | 预览将该项目中的工作流级普通配置保存为此来源和版本的默认值，确认后附加 `--allow <计划ID>` | 否 |
+| `runwove defaults remove <字段> --project <目录>` | 预览移除同一范围的默认值，确认后附加 `--allow <计划ID>` | 否 |
 | `pnpm dlx runwove provider add minimax --json` | 临时打开平台连接页，用户在本机填写 Key，保存后只返回状态和连接 ID | 否 |
 | `pnpm dlx runwove provider bind <能力别名> <连接ID>` | 带项目、修订和请求 ID 打开独立授权页。授权不发送文稿 | 否 |
 | `pnpm dlx runwove provider sample <能力别名> <音频产物ID> --from <文稿ID> --line <行号>` | 带项目、修订和请求 ID 打开[单次确认页](../2027-01-01-runwove-local-web/README.md#项目授权与单次试音)。可用 `--start` 和 `--length` 选择片段 | 否，确认后直连服务商 |
