@@ -97,15 +97,15 @@ sequenceDiagram
 
 **用户点名已安装工作流时**，先区分新建与续做。续做沿用项目固定的包和运行。新建按以下方式查找和核对。
 
-1. 用 `list [查找词] --json` 或 `workflow_search` 精确匹配标题、名称或名称加版本。比如「主题短文」可以找到 `field-notes@0.1.0`。列出同名包的作者声明、标识、版本和摘要，请用户选择。标题和作者不能证明来源，也不能作为权限依据。
-2. 列表只解析清单，不读取全部附件。清单缺失、无效或与安装位置不符时，按标识查找会返回 `unreadable`。用 `inspect local:名称@版本 --json` 或 `workflow_get` 完整校验所选包，对照 `workflow.digest`，依据清单确认输入、配置、权限与交付要求。阶段正文仍由当前任务提供。
-3. 新运行用 `run local:名称@版本 --digest <完整摘要>` 或 `workflow_run`。用户手动调用 CLI 时摘要可选，入口 Skill 在支持的版本上应传入。即使同名同版本重新安装，内容变化后也要重新核对。旧 CLI 仅提供未筛选的标识列表，以实际帮助为准。
+1. 用 `list [查找词] --json` 或 `workflow_search` 精确匹配标题、名称或名称加版本。比如「主题短文」可以找到 `field-notes@0.1.0`。列出同名包的注册中心来源、作者声明、版本和摘要，请用户选择。标题和作者不能证明来源，也不能作为权限依据。
+2. 列表读取来源记录和清单，跳过包内附件。清单缺失、无效或与安装位置不符时，按标识查找会返回 `unreadable`。用 `inspect local:<ref> --json` 或 `workflow_get` 完整校验所选包，对照 `workflow.digest`，依据清单确认输入、配置、权限与交付要求。阶段正文仍由当前任务提供。
+3. 列表和安装回执中的 `ref` 包含来源后缀。CLI 使用 `local:<ref>`，MCP 原样传入 `ref`。已有项目按状态中的 `workflowRef` 选择安装。新运行用 `run local:<ref> --digest <完整摘要>` 或 `workflow_run`。用户手动调用 CLI 时摘要可选，入口 Skill 在支持的版本上应传入。即使同名同版本重新安装，内容变化后也要重新核对。旧 CLI 仅提供未筛选的标识列表，以实际帮助为准。
 
 以下工具名适用于可选的 MCP 接入。用 `runwove mcp` 启动 stdio 服务。[工具和配置](https://github.com/runwove/runwove/blob/main/packages/mcp/README.md)与 [Skill 操作指引](https://github.com/runwove/skills/blob/main/skills/runwove/references/local-mcp.md)分别维护。当前默认范围是本机数据目录下 `projects/` 的直属已登记项目。启动时显式传 `--project` 可改为单一既有项目。宿主通过自己的文件能力创作，工具不开放任意路径读取、通用命令执行或在线订阅。
 
 | 操作 | 行为 |
 | --- | --- |
-| `workflow_search` / `workflow_get` | 优先项目固定版本和本地安装，订阅查询留到云端接入。名称冲突时展示作者和版本，未命中时不自动安装市场同名包 |
+| `workflow_search` / `workflow_get` | 优先项目固定版本和本地安装，订阅查询使用已登录的 CLI。名称冲突时展示作者和版本，未命中时不自动安装市场同名包 |
 | `workflow_prepare` | 返回环境差异、能力缺口、候选工具、Provider 就绪状态和所需权限。仅启动时指定了 `--source` 才能预览安装源并用 `workflow_install` 执行。安装批准绑定包摘要和计划，计划变化重新确认 |
 | `environment_plan` / `environment_prepare` | 通过固定版本查询本机依赖。缺失或损坏时单独展示依赖列表、pnpm、网络源和本机目录。用户同意后携带对应计划 ID 执行，完成后重新读取运行状态 |
 | `workflow_run` | 校验项目和输入，创建运行，返回当前任务或阻塞原因。新建、继续同一项目必须区分 |
