@@ -119,6 +119,16 @@ sequenceDiagram
 2. 列表读取来源记录和清单，跳过包内附件。清单缺失、无效或与安装位置不符时，按标识查找会返回 `unreadable`。用 `inspect local:<ref> --json` 或 `workflow_get` 完整校验所选包，对照 `workflow.digest`，依据清单确认输入、配置、权限与交付要求。阶段正文仍由当前任务提供。
 3. 列表和安装回执中的 `ref` 包含来源后缀。CLI 使用 `local:<ref>`，MCP 原样传入 `ref`。已有项目按状态中的 `workflowRef` 选择安装。新运行用 `run local:<ref> --digest <完整摘要>` 或 `workflow_run`。用户手动调用 CLI 时摘要可选，入口 Skill 在支持的版本上应传入。即使同名同版本重新安装，内容变化后也要重新核对。旧 CLI 仅提供未筛选的标识列表，以实际帮助为准。
 
+### 分阶段收集参数
+
+启动前用 `doctor local:<ref> --json` 的 `parameters` 或带 `ref` 的 `workflow_prepare` 的 `diagnostics.parameters` 读取字段清单。每项给出 `field`、`title`、`type`、适用的 `stage`、`private`、`need` 和 `source`，不回显参数值。
+
+- `need` 为当前必填 `now`、其他阶段必填 `later`、可选 `optional` 或条件未启用 `inactive`。改变配置后重新预检。`later` 只表示属于其他阶段，不能据此推断执行顺序。
+- `source` 区分本次传入 `provided`、本机已保存 `saved`、作者默认值 `default` 和缺失 `missing`。只询问当前必填且缺失的普通字段。私密字段引导至本机配置。工具、依赖或能力仍可能阻塞运行，继续检查 `findings` 与 `ready`。
+- 续做以 `status` 或 `workflow_status` 为准。进入正文阶段再按需用 `configure --input audience=新手` 或 `workflow_configure` 补齐目标读者。遵守[输入与审批约束](workflow-spec.md)，使用最新修订和请求标识。旧版本没有字段清单时读取清单和诊断。旧版拒绝补填时保留原运行，说明原因。
+
+### MCP 工具与项目范围
+
 以下工具名适用于可选的 MCP 接入。用 `runwove mcp` 启动 stdio 服务。[工具和配置](https://github.com/runwove/runwove/blob/main/packages/mcp/README.md)与 [Skill 操作指引](https://github.com/runwove/skills/blob/main/skills/runwove/references/local-mcp.md)分别维护。当前默认范围是本机数据目录下 `projects/` 的直属已登记项目。启动时显式传 `--project` 可改为单一既有项目。宿主通过自己的文件能力创作，工具不开放任意路径读取、通用命令执行或在线订阅。
 
 | 操作 | 行为 |
