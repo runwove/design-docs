@@ -488,6 +488,15 @@ M2 验证用户无需平台账号和常驻网页即可在会话中使用 Skill �
 - Chromium 在临时 D1 上生成 101 条测试记录，再从网页签发一份作者邀请。网页能翻页、按完整账号查找末页记录并在 390 像素宽度下撤销。筛选其他账号时新链接保留，刷新确认失效后移除。
 - Cloud 47 项测试、内测配置演练、本机浏览器与 HTTPS 短文和视频流程通过。没有操作远程 D1，仍需在实际内测环境复验。
 
+## M3 在工作台按分享链接安装
+
+2027-01-02 · [Skill](https://github.com/runwove/skills/commit/b935db2a2f5d689eda4bcd94305326dcbf5e1a15) · [CLI](https://github.com/runwove/runwove/commit/6daa89dde994fca5741f3a3e403bbd87db2522a4) · [Cloud](https://github.com/runwove/cloud/commit/cd0eeec69f5886a41e39d12b8a84ccdb26a871bc) · [主仓库检查](https://github.com/runwove/runwove/actions/runs/53272769035) · [Cloud 检查](https://github.com/runwove/cloud/actions/runs/53273173728)
+
+- 修复前 `install` 把网页链接当成本地路径。现可在同一会话中先确认订阅，再用原链接预览并确认安装。跨站和带查询参数、片段的链接不发起请求。未订阅或订阅状态缺失时不请求 ZIP。
+- 主仓库 155 项测试、作者与打包演练、Cloud 47 项测试和内测配置演练通过。本机 HTTPS 演练在短文流程中从 npm 的 `0.1.0-beta.1` 升级 Skill，保留登录、订阅和待审进度。取消后重新订阅，旧安装计划失效。
+- 用审核者分享的网页链接分别订阅并安装视频工作流 1.2.0 和 1.2.1。已有项目继续使用 1.2.0，四份测试产物保留在本机。另用已发布的 `0.1.0-beta.1` 按版本 ID 跑通短文和视频流程。
+- 链接安装在源码中可用。真实站点部署、独立作者和读者的工作台验收仍待完成。
+
 ## 后续模式
 
 P1 用输入固定的模拟模型验证 Pipeline 顺序执行、输入输出、人工审批与子流程。P2 让 Hybrid 在 `host.task` 处交给工作台，再返回 Runtime 继续执行。下列云端演示仅适用于未来可选的托管执行，不阻塞 Host 首期交付。
