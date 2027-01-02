@@ -123,6 +123,8 @@
 | `runwove whoami` | 向注册中心核对当前来源、账号和角色 | 是 |
 | `runwove logout` | 撤销当前工作台连接并清理本机登录记录，保留工作流与项目 | 有有效会话时需要 |
 | `runwove publish <源目录>` | 本机核对目标、作者、许可、文件与摘要。确认后附加 `--allow <planId>` 提交审核，返回状态和固定版本链接 | 仅确认时上传 |
+| `runwove submissions [分页偏移]` | 查询本人提交的版本、进度和固定链接，按 nextOffset 翻页 | 只读联网 |
+| `runwove submission <版本链接>` | 查看本人提交的固定版本审核结果和反馈，也接受 cloud:版本ID | 只读联网 |
 | `runwove subscribe <版本链接>` | 读取已发布版本，确认后附加 `--allow <planId>` 订阅 | 是 |
 | `runwove subscriptions [分页偏移]` | 返回本人可下载的固定版本与下一页偏移 | 是 |
 | `runwove updates [分页偏移]` | 只读查询账号订阅的[稳定版更新](../2026-12-31-runwove-platform-design/04-cloudflare.md#稳定版更新)，不上传本机安装列表 | 是 |
