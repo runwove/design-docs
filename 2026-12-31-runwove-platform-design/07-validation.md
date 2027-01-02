@@ -461,6 +461,15 @@ M2 验证用户无需平台账号和常驻网页即可在会话中使用 Skill �
 - 以只读模式启动本机 Worker。Chromium 在 390 和 1280 像素宽度下显示维护提示，尝试登录没有创建 Cookie，源码构建的 CLI 在生成登录码前返回维护提示。浏览器另模拟已登录标签页退出时收到只读响应，保留登录状态，用户重试后才退出。
 - 常规模式下通过本地 HTTPS 复测短文发布、审核、订阅下载、换机恢复与视频交付。测试使用虚拟通行密钥。未部署 Cloudflare，尚需确认真实流量切换、已有请求完成和远程 D1 备份。
 
+## M2 与 M3 首次创建和发布工作流
+
+2027-01-02 · [Skill](https://github.com/runwove/skills/commit/edb1e1a48a8b35b9e158cf2156e17f3ddc53a0d0) · [CLI](https://github.com/runwove/runwove/commit/f501ba38e7cc4dba7263fddfa641936c49b3a96e) · [Cloud](https://github.com/runwove/cloud/commit/d3bae8671a5979dcdb88a189e5176826340b477a) · [主仓库检查](https://github.com/runwove/runwove/actions/runs/53268150496) · [Cloud 检查](https://github.com/runwove/cloud/actions/runs/53268479806)
+
+- 主仓库 155 项测试、Cloud 35 项测试通过。源码版 `init` 可按作者确认的值分别写入账号名和许可。错误字段在创建目录前报错。未提供时保留本地模板的用法。
+- 隔离安装 npm `0.1.0-beta.1` 后，手动补齐作者与许可。另从源码升级 Skill，在新目录用两个参数直接创建模板。无效登录会话下，两种方式均通过离线检查，文件只有 `runwove.yaml` 和 `WORKFLOW.md`，没有生成提交计划。新增参数尚未进入 npm 版本。
+- 本机 Chromium 在 1280 和 390 像素宽度下验证新作者的「我的发布」与工作台入口。普通读者没有发布入口。作者提交后看到待审版本，首次发布引导消失。
+- 使用临时 D1、R2 和虚拟通行密钥，本地 HTTPS 演练完成模板检查、驳回修订、审核发布、固定版本订阅、校验下载、换机恢复及视频交付。另在读者提纲待审时从 `0.1.0-beta.1` 升级到源码版 Skill，原登录、订阅、运行和待审记录均保留。未部署 Cloudflare，真实用户试用仍待完成。
+
 ## 后续模式
 
 P1 用输入固定的模拟模型验证 Pipeline 顺序执行、输入输出、人工审批与子流程。P2 让 Hybrid 在 `host.task` 处交给工作台，再返回 Runtime 继续执行。下列云端演示仅适用于未来可选的托管执行，不阻塞 Host 首期交付。

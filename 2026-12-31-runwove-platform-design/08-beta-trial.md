@@ -22,10 +22,18 @@ runwove setup
 
 ## 作者发布一份模板
 
-1. 让 Runwove 用 `runwove init reader-trial --name reader-trial` 创建主题短文模板。已用过这个目录或名称时另取新名。工作流源码和写作项目分开存放。
-2. 在 `runwove.yaml` 顶层填写 `author` 和 `license`。作者填写账号名，省略前缀 `@`。许可由作者确认。保留版本 `0.1.0`，核对阶段为提纲、短文。
-3. 让工作台离线检查发布条件。支持 `publish --check` 时使用 `runwove publish reader-trial --check`，回执应列出 ZIP 大小及两份文件 `runwove.yaml`、`WORKFLOW.md`。确认仅需读写当前项目，包内没有凭据、项目记录或产物后，再预览提交目标和摘要。确认无误再提交审核。
+1. 在「我的发布」核对作者账号名。首次发布时可以从「连接工作台」查看接入方式。回到工作台，让 Runwove 新建一份主题短文工作流模板。告诉它要使用的账号名（不带 `@`）和你选择的许可。源码和写作项目分开存放。
+2. 让工作台检查模板，核对版本为 `0.1.0`，包含提纲、短文两个阶段。创建和检查模板均可在登录前完成。
+3. 让工作台离线检查发布条件。回执应列出 ZIP 大小及两份文件 `runwove.yaml`、`WORKFLOW.md`。确认仅需读写当前项目，包内没有凭据、项目记录或产物后，再预览提交目标和摘要。确认无误再提交审核。
 4. 在「我的发布」查看状态。被驳回时按反馈修改并使用新版本号。发布后复制该版本的固定链接，交给读者。记录实际作者、名称、版本和摘要，供读者核对。
+
+### 工作台操作参考
+
+以下操作由工作台完成。示例使用 `reader-trial`，目录或名称已占用时换新名。
+
+- 检查 `runwove --help`。若 `init` 支持发布字段，用 `runwove init reader-trial --name reader-trial --author <账号名> --license "<许可>"`，将两个占位符替换为作者确认的值。
+- 使用 `0.1.0-beta.1` 时先执行 `runwove init reader-trial --name reader-trial`，再在 `runwove.yaml` 顶层填写 `author` 和 `license`。
+- 用 `runwove dev reader-trial --once --input topic=试写` 检查模板，再用 `runwove publish reader-trial --check` 离线检查。两步均不上传文件。
 
 ## 审核者核对分发内容
 

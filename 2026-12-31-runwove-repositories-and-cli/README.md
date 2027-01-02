@@ -98,7 +98,7 @@
 | `pnpm dlx runwove view <ID> --project <目录> --json` | 为当前阶段临时打开一个声明式界面，返回交互结果 | 否 |
 | `pnpm dlx runwove mcp` | 启动本地 MCP Server，供工作台查找、准备和继续工作流 | 否，订阅同步与下载按需联网 |
 | `pnpm dlx runwove connect` | 启动 Connector，显示配对入口，用户授权后上报所选能力并保持连接 | 是，目标设备网关 |
-| `pnpm dlx runwove init [目录] [--name 名称]` | 初始化 Host 工作流，生成 `runwove.yaml` 和 `WORKFLOW.md`，保留已有文件 | 否 |
+| `pnpm dlx runwove init [目录] [--name 名称] [--author 账号名] [--license 许可]` | 本机生成 `runwove.yaml` 和 `WORKFLOW.md`，保留已有文件。作者和许可分别可选，按作者确认的值写入，无默认值，无需登录 | 否 |
 | `pnpm dlx runwove dev [目录]` | 查看阶段指引、输入、预期产物、校验结果与日志，可从选定阶段创建调试项目。加 `--once` 单次检查后退出 | 否 |
 | `pnpm dlx runwove install <source>` | 从目录、ZIP 或已授权的注册中心准备资源，安装前核对来源和变更计划 | 仅远程来源需要 |
 | `pnpm dlx runwove prepare local:名称@版本` | 预览已安装版本的依赖清单与写入位置，确认后附加 `--allow <planId>`。已就绪直接复用 | 否，准备缺失依赖时访问公共 npm 源 |
