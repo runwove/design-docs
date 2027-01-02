@@ -95,7 +95,7 @@ CLI 包只附带 `SKILL.md`、`references/local-cli.md` 和 `references/local-mc
 
 四个包已逐一配置 [npm Trusted Publisher](https://docs.npmjs.com/trusted-publishers/)。GitHub Actions 仓库为 `runwove/runwove`，工作流文件名为 `release.yaml`，不绑定 Environment。npm 返回的权限包含直接发布和暂存发布。可执行 `npm trust list <包名> --json` 检查 `type`、`file`、`repository` 和 `permissions`。变更工作流文件名或仓库时，同步核对四个包的配置。
 
-只有发布任务申请 OIDC 身份令牌。2027-01-02 首次通过[受信发布工作流](https://github.com/runwove/runwove/actions/runs/53244217465)发布签名标签 `v0.1.0-beta.0`。同日通过[第二次受信发布](https://github.com/runwove/runwove/actions/runs/53264594272)将四个包的 `next` 更新到 `0.1.0-beta.1`，`latest` 保留在 `0.0.1`。发布 CLI 不会部署 Cloud 服务。
+只有发布任务申请 OIDC 身份令牌。2027-01-02 首次通过[受信发布工作流](https://github.com/runwove/runwove/actions/runs/53244217465)发布签名标签 `v0.1.0-beta.0`。同日通过[第二次受信发布](https://github.com/runwove/runwove/actions/runs/53264594272)将四个包的 `next` 更新到 `0.1.0-beta.1`。[第三次受信发布](https://github.com/runwove/runwove/actions/runs/53299299580)对应签名标签 `v0.1.0-beta.2`，四个公开包同步发布到 `next`，`latest` 保留在 `0.0.1`。发布 CLI 不会部署 Cloud 服务。
 
 发布后逐包核对来源提交、发布证明、版本标签和下载文件的 SHA-512。公共注册表的包与依赖索引可能先后生效，待四个包均可查询后，用全新缓存分别运行 `pnpm dlx runwove@next --version` 和 `pnpm dlx runwove --version`。另用独立用户目录安装目标版本，验证随包技能和订阅下载流程。
 

@@ -32,7 +32,7 @@ runwove setup
 
 以下操作由工作台完成。示例使用 `reader-trial`，目录或名称已占用时换新名。
 
-- 检查 `runwove --help`。若 `init` 支持发布字段，用 `runwove init reader-trial --name reader-trial --author <账号名> --license "<许可>"`，将两个占位符替换为作者确认的值。
+- 检查 `runwove --help`。从 `0.1.0-beta.2` 起，用 `runwove init reader-trial --name reader-trial --author <账号名> --license "<许可>"`，将两个占位符替换为作者确认的值。
 - 使用 `0.1.0-beta.1` 时先执行 `runwove init reader-trial --name reader-trial`，再在 `runwove.yaml` 顶层填写 `author` 和 `license`。
 - 用 `runwove dev reader-trial --once --input topic=试写` 检查模板，再用 `runwove publish reader-trial --check` 离线检查。两步均不上传文件。
 
@@ -41,6 +41,8 @@ runwove setup
 在「审核」打开待审版本，核对作者、许可、两份文件和项目读写权限。检查入口文档要求先确认提纲再写正文。文件内容与说明一致且可以分发时，点击「通过并发布」并确认。存在疑问时驳回并说明原因。
 
 ## 读者独立交付
+
+如需验证查找功能，可在「工作流」和作者页输入完整标题或 `包名@版本`。使用 `0.1.0-beta.2` 或新版 CLI 时，也可请工作台按作者和包名查云端目录。核对找到的固定链接与作者分享的一致，订阅和安装列表应保持原样。
 
 1. 收到固定链接后，核对作者、版本、文件、许可与权限，确认订阅。即使出现新版推荐，也先保留链接中的版本。选择以下任一方式即可。
    - 工作台已登录内测站点时，可直接让 Runwove 预览并订阅这个链接。只接受与当前站点一致的地址，订阅与安装分别确认。
