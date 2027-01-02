@@ -76,7 +76,7 @@ TypeScript 在根目录和所有直接声明它的子包中精确锁定为 `6.0.
 | `pnpm skill:sync <完整提交SHA> [技能仓库路径]` | 从本地技能仓库同步已审核的三个文件和版本记录 |
 | `pnpm package:preview` | 递归构建，核对四个 npm 包，校验 CLI 内置的固定版 Skill，生成安装说明和依赖锁，在临时目录验证首次安装与恢复 |
 | `pnpm smoke:author` | 临时工程静态导入、调试界面、MCP 协作、打包、重装与运行技能校验 |
-| `pnpm smoke:package` | 构建后在 Linux 临时注册表中验证 dlx 启动、离线技能安装、重复接入、示例安装、CLI 与 MCP 查找 |
+| `pnpm smoke:package` | 构建后在 Linux 临时注册表中验证 dlx 按发布通道启动、离线技能安装、重复接入、示例安装、订阅查询、CLI 与 MCP 查找 |
 | `pnpm release` | 由 bumpp 的递归配置统一更新根、应用及四个包的版本，签名提交并推送签名标签 |
 
 [日常检查](https://github.com/runwove/runwove/blob/main/.github/workflows/checks.yaml)在主分支和拉取请求上运行。Node.js 24、26 分别按锁文件安装依赖，执行检查、构建、MCP 和独立安装测试。Node.js 24 还验证本机设置、临时界面、桌面唤起与作者流程。pnpm 版本仅从根目录的 `packageManager` 读取。
@@ -95,7 +95,9 @@ CLI 包只附带 `SKILL.md`、`references/local-cli.md` 和 `references/local-mc
 
 四个包已逐一配置 [npm Trusted Publisher](https://docs.npmjs.com/trusted-publishers/)。GitHub Actions 仓库为 `runwove/runwove`，工作流文件名为 `release.yaml`，不绑定 Environment。npm 返回的权限包含直接发布和暂存发布。可执行 `npm trust list <包名> --json` 检查 `type`、`file`、`repository` 和 `permissions`。变更工作流文件名或仓库时，同步核对四个包的配置。
 
-只有发布任务申请 OIDC 身份令牌。首次手动发布未经过 GitHub Actions 的 OIDC 交换，下一次真实版本发布需要核验发布任务、远程版本和全新安装。首次发布后公共注册表的版本和依赖索引可能先后生效，检查元数据与文件摘要后再验证 `pnpm dlx runwove --version`。
+只有发布任务申请 OIDC 身份令牌。2027-01-02 首次通过[受信发布工作流](https://github.com/runwove/runwove/actions/runs/53244217465)发布签名标签 `v0.1.0-beta.0`。四个包的 `next` 均指向 `0.1.0-beta.0`，`latest` 保留在 `0.0.1`。发布 CLI 不会部署 Cloud 服务。
+
+发布后逐包核对来源提交、发布证明、版本标签和下载文件的 SHA-512。公共注册表的包与依赖索引可能先后生效，待四个包均可查询后，用全新缓存分别运行 `pnpm dlx runwove@next --version` 和 `pnpm dlx runwove --version`。另用独立用户目录安装目标版本，验证随包技能和订阅下载流程。
 
 ## 最小样例验证
 
