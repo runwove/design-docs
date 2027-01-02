@@ -152,9 +152,11 @@ sequenceDiagram
 | `workflow_review` | 把用户的决定绑定到 `pending.id` 和 `pending.revision`。拒绝错版、过期或已改动的审批 |
 | `project_memory_keys` / `project_memory_get` | 仅在已授权项目内列出偏好名称或按名称读取一条，后者返回原值与 `etag` |
 | `project_memory_set` / `project_memory_remove` | 用户明确要求长期保存或删除时，用同一项目、名称与 `ifMatch` 核对后修改。偏好不推进运行 |
+| `workflow_configure_preview` | 在当前修订只读核对参数、条件变化和需要复核的产物 |
 | `workflow_configure` / `workflow_stage` | 更新普通参数或切换当前阶段 |
 | `workflow_pause` / `workflow_finish` | 保存暂停状态或检查交付条件并结束 |
 | `artifact_repair_plan` / `artifact_repair` | 用户确认项目、修订和方向后，以当前工作文件或已校验快照补回缺失的另一份。不覆盖文件，不改变审阅结果 |
+| `artifact_reuse` | 使用当前运行的四个标识，另传 `sourceRunId`、`sourceRevision`、`id`、`path` 和可选的 `from`，将[历史快照作为本轮待审稿](../2027-01-01-runwove-local/README.md#在当前项目复用历史产物) |
 | `artifact_get` / `artifact_impact` | 按修订读取已校验的小型文本快照，或查询返工影响 |
 | `workflow_result` / `workflow_cancel` | 读取产物清单或取消剩余工作。取消不清理已交付文件 |
 | `skill_get` | 按当前阶段的别名读取已授权的内置或锁定版本技能 |
