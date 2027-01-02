@@ -22,7 +22,9 @@ pnpm install --frozen-lockfile --ignore-scripts
 pnpm run setup:skill
 ```
 
-- 首步下载第三方依赖。第二步使用 `runwove setup`，离线验证 CLI 包内的三份 Markdown 后安装到 `~/.agents/skills/runwove`。[Codex](https://developers.openai.com/codex/skills/) 和 [OpenCode](https://opencode.ai/docs/skills/) 都支持此用户级位置。其他工作台需按其实际发现规则接入。CLI 和 MCP 用户可以跳过技能安装。
+- 首步下载第三方依赖。第二步使用 `runwove setup`，离线验证 CLI 包内的三份 Markdown 后安装到 `~/.agents/skills/runwove`。[Codex](https://developers.openai.com/codex/skills/) 和 [OpenCode](https://opencode.ai/docs/skills/) 都支持此用户级位置。只使用 CLI 或已有 MCP 的用户可以跳过技能安装。
+- 使用 WorkBuddy 时先核对是否已加载 Runwove。当前源码和本机预览包支持 `setup --host workbuddy`。预览目录的第二条命令换为 `pnpm exec runwove setup --host workbuddy`。该选项只操作[WorkBuddy 用户技能目录](https://wb.tencentbuddy.com/docs/workbuddy/From-Beginner-to-Expert-Guide/FAQ)下的 `~/.workbuddy/skills/runwove`，不修改默认入口。两处使用相同的技能快照和 CLI，共用同一数据目录中的项目，分别升级。
+- 在支持的 CLI 中用 `runwove setup --check` 或 `runwove setup --host workbuddy --check` 只读验证入口。加 `--json` 获取状态。`ready` 表示文件、目录结构、版本和 CLI 路径匹配。未安装、需要切换或不能识别时分别返回 `missing`、`upgrade_available` 或 `unrecognized`，退出码为 2。检查不会启动已有脚本。工作台是否识别和启用技能，仍需在新会话确认。
 - 已通过其他方式稳定安装 CLI 时，直接执行 `runwove setup`。也可通过 `--source <本地目录>` 提供同一版本。两种方式都按 CLI 固定的 SHA-256 校验入口及 CLI、MCP 参考文档。缺失或不匹配时停止，不联网下载替换内容。位置由当前用户主目录决定，拒绝链接和不同的同名技能。临时目录在技能搜索目录之外，准备完整后一次移入。
 - CLI 在技能下生成 `scripts/runwove.mjs`，指向当前 CLI。工作台按已加载技能的位置解析启动脚本，无需用户手传路径。不要从会话工作目录猜测脚本位置。安装不改 MCP 配置、工作流或项目。临时 dlx 缓存可能被清理，日常使用应保留稳定安装目录。
 - 相同文件与 CLI 再次安装返回 `ready`，首次成功返回 `installed`。发现其他版本或迁移目录时，普通安装停止。更新流程见下节。移出入口技能会保留已有项目与产物。
@@ -30,12 +32,12 @@ pnpm run setup:skill
 
 ## 更新入口技能
 
-在准备长期保留的新版 CLI 所在位置先运行 `runwove setup`。当命令识别出可更新的旧技能，用户决定切换后，执行 `runwove setup --upgrade`。本机预览目录使用 `pnpm exec runwove setup --upgrade`。无需联网或修改 MCP。首发版 CLI 没有升级命令，新代码能迁移该版本安装的技能。
+在准备长期保留的新版 CLI 所在位置先运行 `runwove setup`。当命令识别出可更新的旧技能，用户决定切换后，执行 `runwove setup --upgrade`。本机预览目录使用 `pnpm exec runwove setup --upgrade`。更新 WorkBuddy 时使用 `setup --host workbuddy --upgrade`。无需联网或修改 MCP。首发版 CLI 没有升级命令，新代码能迁移该版本安装的技能。
 
 1. 比对安装目录、三份 Markdown 的摘要与启动脚本格式。旧安装的文档必须同时匹配同一已知版本。维护者执行 `pnpm skill:sync` 时保留历史版本和摘要。仅用旧记录辨认现有安装，新来源仍须通过当前固定版本校验。旧启动脚本只作文本检查，不导入旧 CLI。
 2. 识别出本地修改、额外文件、符号链接、非标准启动脚本或未知版本时停止，请用户自行移出目录备份。启动脚本格式检查无法证明旧路径的来源。只从用户认可的新 CLI 执行切换。
-3. 在技能搜索目录外准备新目录，旧目录移入 `~/.agents/.runwove-backup-*/runwove` 后再次检查，再把新目录移入目标。成功返回 `upgraded`、新版本和路径、`previous` 与 `backup`。备份不含 CLI 本体，恢复旧版需要原 CLI 路径仍可用。切换后新开会话。
-4. 两次目录移动之间有短暂空档。切换失败时尝试复原。若检测到其他程序占用了目标，保留两份目录并报告备份位置。若进程中途退出且目标缺失，可核对上述备份目录并将所选的 `runwove` 移回 `~/.agents/skills/runwove`。
+3. 在技能搜索目录外准备新目录，旧目录移入对应用户目录中的 `.runwove-backup-*/runwove` 后再次检查，再把新目录移入目标。成功返回 `upgraded`、新版本和路径、`previous` 与 `backup`。备份不含 CLI 本体，恢复旧版需要原 CLI 路径仍可用。切换后新开会话。
+4. 两次目录移动之间有短暂空档。切换失败时尝试复原。若检测到其他程序占用了目标，保留两份目录并报告备份位置。若进程中途退出且目标缺失，可核对上述备份目录并将所选的 `runwove` 移回原入口对应的 `skills/runwove`。
 
 ## 视频制作示例
 

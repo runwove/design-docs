@@ -93,6 +93,8 @@
 | --- | --- | --- |
 | `pnpm dlx runwove` | 打开本机设置，日常会话无需启动 | 否 |
 | `runwove setup [--source 技能目录]` | 从稳定 CLI 安装[工作台入口技能](../2026-12-31-runwove-host-first/workbench.md#首次接入工作台)，固定启动脚本位置 | 否，默认校验 CLI 内置的技能快照 |
+| `runwove setup --host workbuddy` | 仅安装到 WorkBuddy 用户技能目录。检查、更新该入口时保留此参数 | 否 |
+| `runwove setup --check [--json]` | 只读核对所选入口的目录、技能版本和启动路径。未就绪时退出码为 2 | 否 |
 | `runwove setup --upgrade` | [更新入口技能](../2026-12-31-runwove-host-first/workbench.md#更新入口技能)或切换到新 CLI 路径，保留原目录备份 | 否 |
 | `pnpm dlx runwove install builtin:video-production` | 预览内置视频示例，确认计划后才安装 | 否 |
 | `pnpm dlx runwove view <ID> --project <目录> --json` | 为当前阶段临时打开一个声明式界面，返回交互结果 | 否 |
