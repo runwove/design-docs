@@ -126,6 +126,7 @@
 | `runwove submissions [分页偏移]` | 查询本人提交的版本、进度和固定链接，按 nextOffset 翻页 | 只读联网 |
 | `runwove submission <版本链接>` | 查看本人提交的固定版本审核结果和反馈，也接受 cloud:版本ID | 只读联网 |
 | `runwove subscribe <版本链接>` | 读取已发布版本，确认后附加 `--allow <planId>` 订阅 | 是 |
+| `runwove unsubscribe <版本链接>` | 预览本人固定版本的取消范围，确认后附加 `--allow <planId>`。保留本机安装和项目 | 是 |
 | `runwove subscriptions [分页偏移]` | 返回本人可下载的固定版本与下一页偏移 | 是 |
 | `runwove updates [分页偏移]` | 只读查询账号订阅的[稳定版更新](../2026-12-31-runwove-platform-design/04-cloudflare.md#稳定版更新)，不上传本机安装列表 | 是 |
 | `runwove compare cloud:<原版本ID> cloud:<目标版本ID>` | 只读核对两端摘要、权限、清单与文件变化。基准版本须仍在本账号订阅中 | 是 |
