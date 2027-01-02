@@ -127,6 +127,8 @@
 | `runwove subscriptions [分页偏移]` | 返回本人可下载的固定版本与下一页偏移 | 是 |
 | `runwove updates [分页偏移]` | 只读查询账号订阅的[稳定版更新](../2026-12-31-runwove-platform-design/04-cloudflare.md#稳定版更新)，不上传本机安装列表 | 是 |
 | `runwove compare cloud:<原版本ID> cloud:<目标版本ID>` | 只读核对两端摘要、权限、清单与文件变化。基准版本须仍在本账号订阅中 | 是 |
+| `runwove restore --project <目录> [--source <原包>]` | 离线检查项目固定的包，缺失时预览卸载副本或指定的本地包。确认后附加 `--allow <planId>` | 否 |
+| `runwove restore --project <目录> --registry` | 从原订阅预览缺失包，确认时重新核对并下载。只安装匹配原摘要的包，不改变项目进度 | 缺包时需要 |
 | `runwove install cloud:<版本ID>` | 下载已订阅版本并预览，另行确认安装。启动仍用本地标识和完整摘要 | 是 |
 
 [注册中心本地联调](../2026-12-31-runwove-platform-design/04-cloudflare.md#m3-注册中心本地联调)使用源码 CLI，尚未更新 npm。协议先由 CLI 内部模块实现，稳定后再提取到 `@runwove/client`。提交、订阅和安装分别绑定会话与预览计划，切换账号后需重新确认。Local 按注册中心和作者隔离同名安装。优先使用查找结果的完整 `ref` 代替命令示例中的名称@版本，保留 CLI 的 `local:` 前缀。短标识有歧义时停止并让用户选择。
