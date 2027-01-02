@@ -17,7 +17,9 @@
 | [工程工具链与 npm 发布](../2027-01-01-runwove-toolchain/README.md) | obuild、UnoCSS、bumpp、开发依赖版本和发布流程 |
 | [仓库与 CLI](../2026-12-31-runwove-repositories-and-cli/README.md) | 开源框架、官方 Skills、私有 Cloud 和设计文档四个仓库 |
 
-首期先验证视频制作 Host 工作流，接着支持 Pipeline，最后组合成 Hybrid。可选云端调度与 Connector 设计单独保留。工程选型和验证范围见工具链文档。接口字段、价格和指标仍需验证，示例命令尚未发布。
+首期先验证视频制作 Host 工作流，接着支持 Pipeline，最后组合成 Hybrid。可选云端调度与 Connector 设计单独保留。工程选型和验证范围见工具链文档。接口字段、价格和指标仍需验证。具体命令以安装版本的 `runwove --help` 为准。
+
+首次试用可从[公开的短文工作流指南](https://github.com/runwove/runwove/blob/main/docs/first-workflow.md)开始，使用 npm 内测版在本机验证安装、审阅、返工和交付。验证云端分发时需另外部署内测站点，按[首次内测试用](08-beta-trial.md)邀请独立作者和读者。
 
 ## 按问题阅读
 
