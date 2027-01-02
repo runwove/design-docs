@@ -96,6 +96,7 @@
 | `runwove setup --host workbuddy` | 仅安装到 WorkBuddy 用户技能目录。检查、更新该入口时保留此参数 | 否 |
 | `runwove setup --check [--json]` | 只读核对所选入口的目录、技能版本和启动路径。未就绪时退出码为 2 | 否 |
 | `runwove setup --upgrade` | [更新入口技能](../2026-12-31-runwove-host-first/workbench.md#更新入口技能)或切换到新 CLI 路径，保留原目录备份 | 否 |
+| `runwove install builtin:field-notes` | 预览内置主题短文示例，确认后安装。首次试用无需生成模板或寻找 ZIP。当前源码和新版预览包支持 | 否 |
 | `pnpm dlx runwove install builtin:video-production` | 预览内置视频示例，确认计划后才安装 | 否 |
 | `pnpm dlx runwove view <ID> --project <目录> --json` | 为当前阶段临时打开一个声明式界面，返回交互结果 | 否 |
 | `pnpm dlx runwove mcp` | 启动本地 MCP Server，供工作台查找、准备和继续工作流 | 否，订阅同步与下载按需联网 |
