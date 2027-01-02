@@ -738,6 +738,16 @@ M2 验证用户无需平台账号和常驻网页即可在会话中使用 Skill �
 - 从预览包重新安装，分别用 Node.js 24 和 26 验证 64 MiB 文件。交付后修改旧工作文件，再从历史修订复用，得到与原快照摘要一致的独立工作文件。两轮均已完成，项目只保存一份相同内容的快照。
 - 在隔离副本演练 beta.5 打包与安装。未发布 npm、部署 Cloud 或接入真实第三方工作台图形客户端。
 
+## M2 · 旧依赖缓存清理与隔离安装
+
+2027-01-03 · [缓存清理](https://github.com/runwove/runwove/commit/4c006df2ffe5f1b5c09b0d4dac0befe99d7cefff) · [Skill](https://github.com/runwove/skills/commit/90ad0f905f3a8ac97c4802a7a9f0de71a0da5924) · [缓存 CI](https://github.com/runwove/runwove/actions/runs/53327720539) · [Corepack 处理](https://github.com/runwove/runwove/commit/ea41d2e367bfecb317cc1c92c081dd7b98739dff) · [修复 CI](https://github.com/runwove/runwove/actions/runs/53328205096)
+
+- 198 项测试通过。预览不建索引。新增项目、改动候选文件或当前环境损坏后，旧清理请求被拒绝。与依赖准备争用同一把锁时停止。额外模拟在锁内检查后、移动目录前写入用户文件，清理停止，目录连同新增文件恢复到原处。
+- Linux 下用 Node.js 24 复现 Corepack 入口在空白 HOME、禁止下载包管理器时不可用。修复后继续保持相同的 PATH 顺序，Chromium 的联网确认页直接展示独立 pnpm 的实际路径。只有 Corepack 时预览提示补充独立程序，未创建依赖目录。
+- 浏览器确认安装两个普通 npm 依赖，MCP 修复被改写的模块，CLI 在空 PATH 下预览、清理并再次离线复用。用解压重装的预览包和入口技能脚本核对，清理后项目运行 ID 和当前环境保持不变。
+- 从公共 npm 安装 beta.4 创建项目和依赖环境，再用主分支复用、修复两次。清理跳过一份没有目录结构记录的旧版缓存，仅删除一份有记录的旧缓存。切回 beta.4 后能使用同一份当前环境并读到原运行。
+- 在隔离副本用 Node.js 24 演练 beta.5 四包打包与安装。未向 npm 发布，未部署 Cloud，未清理用户目录。仍待验证 macOS、Windows 和实际第三方工作台图形客户端。
+
 ## 后续模式
 
 P1 用输入固定的模拟模型验证 Pipeline 顺序执行、输入输出、人工审批与子流程。P2 让 Hybrid 在 `host.task` 处交给工作台，再返回 Runtime 继续执行。下列云端演示仅适用于未来可选的托管执行，不阻塞 Host 首期交付。

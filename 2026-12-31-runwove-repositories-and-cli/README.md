@@ -105,6 +105,7 @@
 | `pnpm dlx runwove dev [目录]` | 查看阶段指引、输入、预期产物、校验结果与日志，可从选定阶段创建调试项目。加 `--once` 单次检查后退出 | 否 |
 | `pnpm dlx runwove install <source>` | 从目录、ZIP 或已授权的注册中心准备资源，安装前核对来源和变更计划 | 仅远程来源需要 |
 | `pnpm dlx runwove prepare local:名称@版本` | 预览已安装版本的依赖清单与写入位置，确认后附加 `--allow <planId>`。已就绪直接复用 | 否，准备缺失依赖时访问公共 npm 源 |
+| `runwove prune local:<ref> --json` | 预览同版本修复后留下的旧依赖缓存，列出当前环境、已登记项目、候选和跳过项。另行确认永久删除后追加 `--allow <planId>` | 否 |
 | `runwove list [查找词] --json` | 列出本机工作流。按标题、名称或名称加版本精确查找，同名候选全部保留 | 否 |
 | `runwove inspect local:名称@版本 --json` | 校验所选包的完整摘要，返回工作流标识、清单、阶段和本机已保存的新项目默认值 | 否 |
 | `runwove defaults save <字段> --project <目录>` | 预览将该项目中的工作流级普通配置保存为此来源和版本的默认值，确认后附加 `--allow <计划ID>` | 否 |
