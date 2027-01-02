@@ -15,6 +15,8 @@
 
 ## 首次接入工作台
 
+使用 npm 内测版时，执行 `npm install --global runwove@next`，核对 `runwove --version` 后执行 `runwove setup`。从 `0.1.0-beta.3` 起支持单独安装 WorkBuddy 入口和只读检查。
+
 本机预览版包含四个本地 npm 包与依赖锁。固定版官方 Skill 随 CLI 包提供。用户决定在当前账号安装入口技能后，在准备保留的预览目录执行以下命令。
 
 ```sh
@@ -23,8 +25,8 @@ pnpm run setup:skill
 ```
 
 - 首步下载第三方依赖。第二步使用 `runwove setup`，离线验证 CLI 包内的三份 Markdown 后安装到 `~/.agents/skills/runwove`。[Codex](https://developers.openai.com/codex/skills/) 和 [OpenCode](https://opencode.ai/docs/skills/) 都支持此用户级位置。只使用 CLI 或已有 MCP 的用户可以跳过技能安装。
-- 使用 WorkBuddy 时先核对是否已加载 Runwove。当前源码和本机预览包支持 `setup --host workbuddy`。预览目录的第二条命令换为 `pnpm exec runwove setup --host workbuddy`。该选项只操作[WorkBuddy 用户技能目录](https://wb.tencentbuddy.com/docs/workbuddy/From-Beginner-to-Expert-Guide/FAQ)下的 `~/.workbuddy/skills/runwove`，不修改默认入口。两处使用相同的技能快照和 CLI，共用同一数据目录中的项目，分别升级。
-- 在支持的 CLI 中用 `runwove setup --check` 或 `runwove setup --host workbuddy --check` 只读验证入口。加 `--json` 获取状态。`ready` 表示文件、目录结构、版本和 CLI 路径匹配。未安装、需要切换或不能识别时分别返回 `missing`、`upgrade_available` 或 `unrecognized`，退出码为 2。检查不会启动已有脚本。工作台是否识别和启用技能，仍需在新会话确认。
+- 使用 WorkBuddy 时先核对是否已加载 Runwove。需要单独安装时，执行 `runwove setup --host workbuddy`。预览目录的第二条命令换为 `pnpm exec runwove setup --host workbuddy`。该选项只操作[WorkBuddy 用户技能目录](https://wb.tencentbuddy.com/docs/workbuddy/From-Beginner-to-Expert-Guide/FAQ)下的 `~/.workbuddy/skills/runwove`，不修改默认入口。两处使用相同的技能快照和 CLI，共用同一数据目录中的项目，分别升级。
+- 在支持的 CLI 中用 `runwove setup --check` 或 `runwove setup --host workbuddy --check` 只读验证入口。显示「已就绪」时检查通过。加 `--json` 获取状态。`ready` 表示文件、目录结构、版本和 CLI 路径匹配。未安装、需要切换或不能识别时分别返回 `missing`、`upgrade_available` 或 `unrecognized`，退出码为 2。检查不会启动已有脚本。工作台是否识别和启用技能，仍需在新会话确认。
 - 已通过其他方式稳定安装 CLI 时，直接执行 `runwove setup`。也可通过 `--source <本地目录>` 提供同一版本。两种方式都按 CLI 固定的 SHA-256 校验入口及 CLI、MCP 参考文档。缺失或不匹配时停止，不联网下载替换内容。位置由当前用户主目录决定，拒绝链接和不同的同名技能。临时目录在技能搜索目录之外，准备完整后一次移入。
 - CLI 在技能下生成 `scripts/runwove.mjs`，指向当前 CLI。工作台按已加载技能的位置解析启动脚本，无需用户手传路径。不要从会话工作目录猜测脚本位置。安装不改 MCP 配置、工作流或项目。临时 dlx 缓存可能被清理，日常使用应保留稳定安装目录。
 - 相同文件与 CLI 再次安装返回 `ready`，首次成功返回 `installed`。发现其他版本或迁移目录时，普通安装停止。更新流程见下节。移出入口技能会保留已有项目与产物。
