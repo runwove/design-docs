@@ -93,6 +93,7 @@
 | --- | --- | --- |
 | `pnpm dlx runwove` | 打开本机设置，日常会话无需启动 | 否 |
 | `runwove setup [--source 技能目录]` | 从稳定 CLI 安装[工作台入口技能](../2026-12-31-runwove-host-first/workbench.md#首次接入工作台)，固定启动脚本位置 | 否，默认校验 CLI 内置的技能快照 |
+| `runwove setup --upgrade` | [更新入口技能](../2026-12-31-runwove-host-first/workbench.md#更新入口技能)或切换到新 CLI 路径，保留原目录备份 | 否 |
 | `pnpm dlx runwove install builtin:video-production` | 预览内置视频示例，确认计划后才安装 | 否 |
 | `pnpm dlx runwove view <ID> --project <目录> --json` | 为当前阶段临时打开一个声明式界面，返回交互结果 | 否 |
 | `pnpm dlx runwove mcp` | 启动本地 MCP Server，供工作台查找、准备和继续工作流 | 否，订阅同步与下载按需联网 |
