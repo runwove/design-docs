@@ -119,6 +119,8 @@ sequenceDiagram
 | `workflow_status` / `workflow_resume` | 查询或恢复当前修订的待办项。用户反馈和审批显式绑定产物版本 |
 | `workflow_submit` | 工作台回交项目内相对路径和产物 ID，Local 校验文件和快照后返回待审修订号 |
 | `workflow_review` | 把用户的决定绑定到 `pending.id` 和 `pending.revision`。拒绝错版、过期或已改动的审批 |
+| `project_memory_keys` / `project_memory_get` | 仅在已授权项目内列出偏好名称或按名称读取一条，后者返回原值与 `etag` |
+| `project_memory_set` / `project_memory_remove` | 用户明确要求长期保存或删除时，用同一项目、名称与 `ifMatch` 核对后修改。偏好不推进运行 |
 | `workflow_configure` / `workflow_stage` | 更新普通参数或切换当前阶段 |
 | `workflow_pause` / `workflow_finish` | 保存暂停状态或检查交付条件并结束 |
 | `artifact_get` / `artifact_impact` | 按修订读取已校验的小型文本快照，或查询返工影响 |
