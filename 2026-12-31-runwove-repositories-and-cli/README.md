@@ -96,7 +96,7 @@
 | `runwove setup --host workbuddy` | 仅安装到 WorkBuddy 用户技能目录。检查、更新该入口时保留此参数 | 否 |
 | `runwove setup --check [--json]` | 只读核对所选入口的目录、技能版本和启动路径。未就绪时退出码为 2 | 否 |
 | `runwove setup --upgrade` | [更新入口技能](../2026-12-31-runwove-host-first/workbench.md#更新入口技能)或切换到新 CLI 路径，保留原目录备份 | 否 |
-| `runwove install builtin:field-notes` | 预览内置主题短文示例，确认后安装。首次试用无需生成模板或寻找 ZIP。当前源码和新版预览包支持 | 否 |
+| `runwove install builtin:field-notes` | 预览内置主题短文示例，确认后安装。首次试用无需生成模板或寻找 ZIP。从 `0.1.0-beta.4` 起支持 | 否 |
 | `pnpm dlx runwove install builtin:video-production` | 预览内置视频示例，确认计划后才安装 | 否 |
 | `pnpm dlx runwove view <ID> --project <目录> --json` | 为当前阶段临时打开一个声明式界面，返回交互结果 | 否 |
 | `pnpm dlx runwove mcp` | 启动本地 MCP Server，供工作台查找、准备和继续工作流 | 否，订阅同步与下载按需联网 |
@@ -149,7 +149,7 @@
 | `runwove install <版本链接>` | 复用当前注册中心的固定版本链接。未订阅时不下载，确认安装时保留原链接并追加 `--allow <planId>`。旧 CLI 用下一行命令 | 是 |
 | `runwove install cloud:<版本ID>` | 下载已订阅版本并预览，另行确认安装。启动仍用本地标识和完整摘要 | 是 |
 
-[注册中心本地联调](../2026-12-31-runwove-platform-design/04-cloudflare.md#m3-注册中心本地联调)可用源码 CLI 或 npm 预发布版本。`0.1.0-beta.0` 支持分页订阅列表，`0.1.0-beta.1` 支持按名称查找订阅，`0.1.0-beta.2` 支持查找目录和从固定链接安装。`0.1.0-beta.3` 增加 WorkBuddy 入口、入口检查、按项目名新建与接力、产物检查和修复。协议先由 CLI 内部模块实现，稳定后再提取到 `@runwove/client`。提交、订阅和安装分别绑定会话与预览计划，切换账号后需重新确认。Local 按注册中心和作者隔离同名安装。优先使用查找结果的完整 `ref` 代替命令示例中的名称@版本，保留 CLI 的 `local:` 前缀。短标识有歧义时停止并让用户选择。
+[注册中心本地联调](../2026-12-31-runwove-platform-design/04-cloudflare.md#m3-注册中心本地联调)可用源码 CLI 或 npm 预发布版本。`0.1.0-beta.0` 支持分页订阅列表，`0.1.0-beta.1` 支持按名称查找订阅，`0.1.0-beta.2` 支持查找目录和从固定链接安装。`0.1.0-beta.3` 增加 WorkBuddy 入口、入口检查、按项目名新建与接力、产物检查和修复。`0.1.0-beta.4` 增加内置短文示例、最近项目、项目批量补登记和本机工作流默认设置。协议先由 CLI 内部模块实现，稳定后再提取到 `@runwove/client`。提交、订阅和安装分别绑定会话与预览计划，切换账号后需重新确认。Local 按注册中心和作者隔离同名安装。优先使用查找结果的完整 `ref` 代替命令示例中的名称@版本，保留 CLI 的 `local:` 前缀。短标识有歧义时停止并让用户选择。
 
 ### 同一份本地状态
 

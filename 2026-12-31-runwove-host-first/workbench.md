@@ -30,7 +30,7 @@ pnpm run setup:skill
 - 已通过其他方式稳定安装 CLI 时，直接执行 `runwove setup`。也可通过 `--source <本地目录>` 提供同一版本。两种方式都按 CLI 固定的 SHA-256 校验入口及 CLI、MCP 参考文档。缺失或不匹配时停止，不联网下载替换内容。位置由当前用户主目录决定，拒绝链接和不同的同名技能。临时目录在技能搜索目录之外，准备完整后一次移入。
 - CLI 在技能下生成 `scripts/runwove.mjs`，指向当前 CLI。工作台按已加载技能的位置解析启动脚本，无需用户手传路径。不要从会话工作目录猜测脚本位置。安装不改 MCP 配置、工作流或项目。临时 dlx 缓存可能被清理，日常使用应保留稳定安装目录。
 - 相同文件与 CLI 再次安装返回 `ready`，首次成功返回 `installed`。发现其他版本或迁移目录时，普通安装停止。更新流程见下节。移出入口技能会保留已有项目与产物。
-- 用户第一次想写一篇短文时，可在会话说「用内置主题短文示例，新建雨天散步项目，先给我看提纲」。当 CLI 帮助列出 `builtin:field-notes` 时，用 `install builtin:field-notes --json` 预览。只需读写项目目录。确认安装后按完整 `ref` 和内容摘要创建项目，继续时按项目名找回修订和意见。npm `0.1.0-beta.3` 仍按[首次试用指南](https://github.com/runwove/runwove/blob/main/docs/first-workflow.md)生成模板或使用已有 ZIP。
+- 用户第一次想写一篇短文时，可在会话说「用内置主题短文示例，新建雨天散步项目，先给我看提纲」。从 `0.1.0-beta.4` 起，用 `install builtin:field-notes --json` 预览。只需读写项目目录。确认安装后按完整 `ref` 和内容摘要创建项目，继续时按项目名找回修订和意见。npm `0.1.0-beta.3` 仍按[首次试用指南](https://github.com/runwove/runwove/blob/main/docs/first-workflow.md)生成模板或使用已有 ZIP。
 - 内置示例与本地导入共用本机安装记录。同名同版本且摘要相同时可复用，内容不符时不覆盖，也不改用同名云端包。支持内置短文的 CLI 同时允许 `mcp --source` 和 `restore --source` 指定两种内置示例。恢复时必须匹配项目绑定，不能把云端订阅改为本机来源。
 - 用户点名内置视频示例时，先用 `install builtin:video-production --json` 核对安装计划，得到用户同意后附加 `--allow <planId>`。导入的来源与辅助页面使用的内置包一致。首次使用后按项目名继续，仍需核对版本、摘要、运行和修订。
 

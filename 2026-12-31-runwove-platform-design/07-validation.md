@@ -657,6 +657,14 @@ M2 验证用户无需平台账号和常驻网页即可在会话中使用 Skill �
 - 在隔离网络中从 npm `0.1.0-beta.3` 已安装的入口升级到本机预览包，按近期摘要找回待审提纲。另一入口退稿后，重查显示新修订和存在修改意见，选定项目后才读取完整意见。原始模板和同名同版本的自定义模板分别验证。
 - 本次使用技能启动脚本和模拟稿件。WorkBuddy 客户端与独立用户实测仍待完成。未更新 npm 或部署 Cloud。
 
+## M2 与 M3 · npm 内测版 0.1.0-beta.4
+
+2027-01-02 · [版本提交](https://github.com/runwove/runwove/commit/54f9e627abaca728db8749f6eb31d519eb329bdb) · [CI](https://github.com/runwove/runwove/actions/runs/53313948754) · [受信发布](https://github.com/runwove/runwove/actions/runs/53313948663) · [首次试用](https://github.com/runwove/runwove/blob/a0e9236a313f11ab219619341336749ac39f89dd/docs/first-workflow.md)
+
+- 四个 npm 包的 `next` 已更新到 `0.1.0-beta.4`，`latest` 保持 `0.0.1`。发布流程与上次相同。逐个核对包内容摘要、版本提交、签名标签和来源，四包均对应本次 `release.yaml`。
+- 在独立目录安装并升级两个技能入口。内置短文示例无需先创建源码目录或获取 ZIP。试用时可在第一轮退回初稿，下一轮让工作台先展示近期摘要，选定后按原反馈修订并交付。验证重新登记四个项目、按版本保存与移除工作流默认设置，原项目的审批和状态文件不变。
+- 使用 npm 安装的 CLI 在本机 HTTPS 环境验证邀请、密码登录、作者发布、审核、订阅、读者从 beta.3 升级、短文和视频交付。只用临时账号和测试文件，未部署 Cloud 或调用付费服务。WorkBuddy 客户端实机识别、独立作者和读者通过内测站点完成交付仍待验证。
+
 ## 后续模式
 
 P1 用输入固定的模拟模型验证 Pipeline 顺序执行、输入输出、人工审批与子流程。P2 让 Hybrid 在 `host.task` 处交给工作台，再返回 Runtime 继续执行。下列云端演示仅适用于未来可选的托管执行，不阻塞 Host 首期交付。
