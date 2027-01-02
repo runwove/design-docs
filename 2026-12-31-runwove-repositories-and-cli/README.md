@@ -111,7 +111,7 @@
 | `pnpm dlx runwove provider list` | 查看本机连接、凭据可读状态和授权数量。录入密钥和单次付费试音通过本机 Web 完成 | 否 |
 | `pnpm dlx runwove doctor` | 检查工具环境、能力、授权、配置和文件完整性，区分当前阻塞与后续缺项 | 否 |
 | `pnpm dlx runwove project create flash-share` | 创建保存产物和运行记录的本地项目，首次运行时核对工作流绑定 | 否 |
-| `runwove run local:名称@版本 --project 目录 --digest 摘要` | 启动已核对的本机版本。工作台传入完整摘要，内容变化时停止。云端作者标识留待订阅接入 | 否 |
+| `runwove run local:名称@版本 --project 目录 --digest 摘要` | 启动已核对的本机版本。工作台传入完整摘要，内容变化时停止。云端作者在订阅和安装时核对 | 否 |
 | `pnpm dlx runwove status` | 查看当前项目、运行、待审产物与阻塞原因 | 否 |
 | `pnpm dlx runwove resume flash-share` | 核对固定版本和最新修订，恢复未完成的运行 | 否，后续操作按需联网 |
 | `pnpm dlx runwove import [工程] [--output 新目录] [--name 名称]` | 预览工程线索和完整草稿。作者确认后附加 `--allow <planId>` 保存 | 否 |
@@ -119,6 +119,9 @@
 | `pnpm dlx runwove validate` | 校验当前项目的定义、输入输出、能力声明与本地引用，报告文件和字段，不触发推理 | 否 |
 | `pnpm dlx runwove pack <源目录> --check` | [打包前检查](../2026-12-31-runwove-host-first/workflow-spec.md#打包前检查)，返回入包文件、总大小、内容摘要与问题位置 | 否 |
 | `pnpm dlx runwove pack <源目录> --output <新ZIP>` | 重新检查独立工作流源目录，生成本地 ZIP。可附加 `--allow <digest>` 绑定已核对的内容 | 否 |
+| `runwove login <可信来源> --json` | 自动打开浏览器，在会话展示首行 `pending` 的核对码，等待用户批准和 `connected` 回执 | 是 |
+| `runwove whoami` | 向注册中心核对当前来源、账号和角色 | 是 |
+| `runwove logout` | 撤销当前工作台连接并清理本机登录记录，保留工作流与项目 | 有有效会话时需要 |
 | `runwove publish <源目录>` | 本机核对目标、作者、许可、文件与摘要。确认后附加 `--allow <planId>` 提交审核，返回状态和固定版本链接 | 仅确认时上传 |
 | `runwove subscribe <版本链接>` | 读取已发布版本，确认后附加 `--allow <planId>` 订阅 | 是 |
 | `runwove subscriptions [分页偏移]` | 返回本人可下载的固定版本与下一页偏移 | 是 |
