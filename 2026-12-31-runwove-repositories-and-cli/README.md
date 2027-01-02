@@ -115,6 +115,8 @@
 | `runwove run local:<ref> --new-project 名称 --digest 摘要` | 在本机项目库创建并启动，返回项目路径。使用已核对的完整安装标识与摘要 | 否 |
 | `pnpm dlx runwove project create flash-share` | 在自选目录创建项目，首次运行时核对工作流绑定 | 否 |
 | `runwove project list 名称` | 按完整项目名或项目 ID 查找本机记录，核对可用目录 | 否 |
+| `runwove project index <目录>` | 重新登记用户指定的单个项目 | 否 |
+| `runwove project reindex` | 预览本机项目库缺少的索引记录，确认全部候选后加 `--allow <计划ID>` | 否 |
 | `runwove run local:名称@版本 --project 目录 --digest 摘要` | 启动已核对的本机版本。工作台传入完整摘要，内容变化时停止。云端作者在订阅和安装时核对 | 否 |
 | `pnpm dlx runwove status` | 查看当前项目、运行、待审产物与阻塞原因 | 否 |
 | `runwove resume --project 目录 --revision 修订 --request 请求ID` | 仅恢复已暂停的运行。用 `status --verify` 核对版本并取得最新修订和请求 ID | 否 |
