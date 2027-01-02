@@ -123,6 +123,7 @@ sequenceDiagram
 | `project_memory_set` / `project_memory_remove` | 用户明确要求长期保存或删除时，用同一项目、名称与 `ifMatch` 核对后修改。偏好不推进运行 |
 | `workflow_configure` / `workflow_stage` | 更新普通参数或切换当前阶段 |
 | `workflow_pause` / `workflow_finish` | 保存暂停状态或检查交付条件并结束 |
+| `artifact_repair_plan` / `artifact_repair` | 用户确认项目、修订和方向后，以当前工作文件或已校验快照补回缺失的另一份。不覆盖文件，不改变审阅结果 |
 | `artifact_get` / `artifact_impact` | 按修订读取已校验的小型文本快照，或查询返工影响 |
 | `workflow_result` / `workflow_cancel` | 读取产物清单或取消剩余工作。取消不清理已交付文件 |
 | `skill_get` | 按当前阶段的别名读取已授权的内置或锁定版本技能 |
@@ -188,6 +189,10 @@ MCP 仅查询相关状态。唤起[内置确认页](../2027-01-01-runwove-local-
 4. 安装后重新校验原运行与产物，保留暂停和待审状态。若当前工作台没有获准访问该项目的 CLI，停止安装，不扩大 MCP 范围。恢复无需打开 Local Web。
 
 ## 会话展示与恢复
+
+项目搬迁后，`status --verify` 和 `workflow_status` 同时核对当前待审和已确认的工作文件与快照。校验问题见 `artifactIssues`。仅在一份缺失、另一份与登记大小和摘要一致时可补回。用 `artifact repair <产物ID> --at <产物修订号> --run <运行ID>` 或对应的 MCP 预览工具核对计划。由用户确认后，CLI 追加 `--allow <计划ID>`，MCP 传入 `planId`。目录或运行修订变化时需重新预览。
+
+恢复只在本机执行，先写入独立临时文件，确认大小和摘要后才在缺失路径创建文件。现有文件、缺失的父目录和链接均不能自动处理。恢复后重读状态，保留当前运行、待审对象和原审批。旧版本和归档运行通过历史命令按需读取。
 
 | 产物 | 在会话中优先展示 | 不能直接展示时 |
 | --- | --- | --- |
