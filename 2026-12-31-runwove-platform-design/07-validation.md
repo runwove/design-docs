@@ -691,6 +691,16 @@ M2 验证用户无需平台账号和常驻网页即可在会话中使用 Skill �
 - 主仓库 182 项测试通过。浏览器验证作者切换阶段、条件变化和隐藏字段不提交。CLI 与 MCP 预检结果一致，支持跨阶段补填。在独立用户目录内跑通安装、退回修改、重新提交和完成交付。
 - 从本机预览包重新安装，在 Node.js 24.24.0 和 26.13.0 分别复现并验证补填。npm beta.4 尚未包含本次改动。未部署 Cloud，真实工作台客户端和独立用户试用仍待验证。
 
+## M2 与 M3 · 核对安装内容并按声明读取参数
+
+2027-01-02 · [主仓库](https://github.com/runwove/runwove/commit/0555c6452d294edf5a7e87810e0fa03d7c471add) · [技能](https://github.com/runwove/skills/commit/94bdf6aee850854dbca4e60b495a2c9fdf08c4ad) · [CI](https://github.com/runwove/runwove/actions/runs/53320585834) · [工作台约定](../2026-12-31-runwove-host-first/workbench.md#文本参数与原生参数)
+
+- 原先 CLI 把主题 `2027`、`false`、`null`、`[1,2]` 当作其他类型而拒绝。修复后按清单保留文本。185 项测试通过。浏览器调试页读取数字标题，CLI 和 MCP 对相同字段返回一致的预检结果。两组参数齐全且顺序一致时，用 CLI 重试已由 MCP 完成的配置变更可复用回执。修改内容后重试被拒绝。
+- 将预览包解压并按锁文件安装。分别在 Node.js 24.24.0 和 26.13.0 下创建独立用户目录，配置临时 MCP 服务。Codex CLI 0.178.0 的 `skills/list` 发现启用的 Runwove 用户技能。由测试脚本从返回路径定位入口，调用 `setup --check` 核对技能修订。
+- 卸载测试工作流后，用增加了正文必填字段的同名同版本包重新安装。完整标识相同、摘要改变。使用原摘要调用 CLI `doctor` 以及 Codex app-server 上的 `workflow_get`、`workflow_prepare`、`workflow_run` 均被拒绝。
+- 重新选择后，以 22 位数字文本为主题启动。通过 Codex 的 MCP 接口提交并批准测试提纲，切到正文。用入口脚本补填读者 `false` 和风格 `1.00`，再次读取同一运行，三个值仍为原始文本，提纲审批保留，状态回到 `waiting_host`。
+- 本轮没有模型请求、npm 发布或 Cloud 部署。未验证自然语言触发、WorkBuddy 客户端或独立用户交付。
+
 ## 后续模式
 
 P1 用输入固定的模拟模型验证 Pipeline 顺序执行、输入输出、人工审批与子流程。P2 让 Hybrid 在 `host.task` 处交给工作台，再返回 Runtime 继续执行。下列云端演示仅适用于未来可选的托管执行，不阻塞 Host 首期交付。

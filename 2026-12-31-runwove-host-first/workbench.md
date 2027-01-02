@@ -121,11 +121,19 @@ sequenceDiagram
 
 ### 分阶段收集参数
 
+在支持摘要核对的版本中，选择安装项后，CLI 的 `inspect`、`doctor`、`run` 都传入同一份 `local:<ref>` 和 `--digest <完整摘要>`。MCP 的 `workflow_get`、`workflow_prepare`、`workflow_run` 同样沿用原始 `ref` 与 `digest`。如果安装被替换，先重新展示候选供用户选择，不能删除摘要重试。预览导入计划时仍然无参数调用 `workflow_prepare`。
+
 启动前用 `doctor local:<ref> --json` 的 `parameters` 或带 `ref` 的 `workflow_prepare` 的 `diagnostics.parameters` 读取字段清单。每项给出 `field`、`title`、`type`、适用的 `stage`、`private`、`need` 和 `source`，不回显参数值。
 
 - `need` 为当前必填 `now`、其他阶段必填 `later`、可选 `optional` 或条件未启用 `inactive`。改变配置后重新预检。`later` 只表示属于其他阶段，不能据此推断执行顺序。
 - `source` 区分本次传入 `provided`、本机已保存 `saved`、作者默认值 `default` 和缺失 `missing`。只询问当前必填且缺失的普通字段。私密字段引导至本机配置。工具、依赖或能力仍可能阻塞运行，继续检查 `findings` 与 `ready`。
 - 续做以 `status` 或 `workflow_status` 为准。进入正文阶段再按需用 `configure --input audience=新手` 或 `workflow_configure` 补齐目标读者。遵守[输入与审批约束](workflow-spec.md)，使用最新修订和请求标识。旧版本没有字段清单时读取清单和诊断。旧版拒绝补填时保留原运行，说明原因。
+
+### 文本参数与原生参数
+
+- CLI 的 `dev`、`doctor`、`run`、`configure` 将每个 `key=value` 作为一个参数，只在第一个等号处分隔。启动和预检按选中的工作流清单读取，续做按项目固定版本读取。禁止传递未声明、私密或重复字段。
+- 文本、文件和目录即使看起来像 JSON 也按文本处理。传入显式 JSON 字符串时解码一层，兼容旧版调用。原文含首尾双引号时，将包含引号的整段文字按 JSON 字符串编码一次。数字、整数、布尔值、数组和对象使用 JSON，再按清单检查类型和取值范围。
+- MCP 和浏览器直接传入原生值。例如标题用字符串 `"2027"`，语速用数字 `1.2`。命令行输入在运行时解码后才参与变更校验和请求回执比对。重复请求要保留原字段、顺序、修订号和请求标识。
 
 ### MCP 工具与项目范围
 
