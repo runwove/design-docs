@@ -119,7 +119,12 @@
 | `pnpm dlx runwove validate` | 校验当前项目的定义、输入输出、能力声明与本地引用，报告文件和字段，不触发推理 | 否 |
 | `pnpm dlx runwove pack <源目录> --check` | [打包前检查](../2026-12-31-runwove-host-first/workflow-spec.md#打包前检查)，返回入包文件、总大小、内容摘要与问题位置 | 否 |
 | `pnpm dlx runwove pack <源目录> --output <新ZIP>` | 重新检查独立工作流源目录，生成本地 ZIP。可附加 `--allow <digest>` 绑定已核对的内容 | 否 |
-| `pnpm dlx runwove publish` | 通过 Client 向目标注册中心提交校验后的版本，返回版本标识和分享链接 | 是，目标注册中心 |
+| `runwove publish <源目录>` | 本机核对目标、作者、许可、文件与摘要。确认后附加 `--allow <planId>` 提交审核，返回状态和固定版本链接 | 仅确认时上传 |
+| `runwove subscribe <版本链接>` | 读取已发布版本，确认后附加 `--allow <planId>` 订阅 | 是 |
+| `runwove subscriptions [分页偏移]` | 返回本人可下载的固定版本与下一页偏移 | 是 |
+| `runwove install cloud:<版本ID>` | 下载已订阅版本并预览，另行确认安装。启动仍用本地标识和完整摘要 | 是 |
+
+[注册中心本地联调](../2026-12-31-runwove-platform-design/04-cloudflare.md#m3-注册中心本地联调)使用源码 CLI，尚未更新 npm。协议先由 CLI 内部模块实现，稳定后再提取到 `@runwove/client`。提交、订阅和安装分别绑定会话与预览计划，切换账号后需重新确认。Local 暂以名称和版本定位安装，内容冲突会停止，不能覆盖其他作者的版本。
 
 ### 同一份本地状态
 
