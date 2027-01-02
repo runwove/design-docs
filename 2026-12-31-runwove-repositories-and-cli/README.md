@@ -110,10 +110,12 @@
 | `pnpm dlx runwove provider reconcile` | 带项目、修订和请求 ID 打开[试音回执核对页](../2027-01-01-runwove-local-web/README.md#试音中断后的核对)，解除等待不重发 | 否 |
 | `pnpm dlx runwove provider list` | 查看本机连接、凭据可读状态和授权数量。录入密钥和单次付费试音通过本机 Web 完成 | 否 |
 | `pnpm dlx runwove doctor` | 检查工具环境、能力、授权、配置和文件完整性，区分当前阻塞与后续缺项 | 否 |
-| `pnpm dlx runwove project create flash-share` | 创建保存产物和运行记录的本地项目，首次运行时核对工作流绑定 | 否 |
+| `runwove run local:<ref> --new-project 名称 --digest 摘要` | 在本机项目库创建并启动，返回项目路径。使用已核对的完整安装标识与摘要 | 否 |
+| `pnpm dlx runwove project create flash-share` | 在自选目录创建项目，首次运行时核对工作流绑定 | 否 |
+| `runwove project list 名称` | 按完整项目名或项目 ID 查找本机记录，核对可用目录 | 否 |
 | `runwove run local:名称@版本 --project 目录 --digest 摘要` | 启动已核对的本机版本。工作台传入完整摘要，内容变化时停止。云端作者在订阅和安装时核对 | 否 |
 | `pnpm dlx runwove status` | 查看当前项目、运行、待审产物与阻塞原因 | 否 |
-| `pnpm dlx runwove resume flash-share` | 核对固定版本和最新修订，恢复未完成的运行 | 否，后续操作按需联网 |
+| `runwove resume --project 目录 --revision 修订 --request 请求ID` | 仅恢复已暂停的运行。用 `status --verify` 核对版本并取得最新修订和请求 ID | 否 |
 | `pnpm dlx runwove import [工程] [--output 新目录] [--name 名称]` | 预览工程线索和完整草稿。作者确认后附加 `--allow <planId>` 保存 | 否 |
 | `pnpm dlx runwove run runwove.yaml` | 执行指定清单，需要会话时返回待接手任务。单文件 Pipeline 也可用 `run workflow.yaml` | 否 |
 | `pnpm dlx runwove validate` | 校验当前项目的定义、输入输出、能力声明与本地引用，报告文件和字段，不触发推理 | 否 |
