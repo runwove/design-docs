@@ -122,6 +122,7 @@ sequenceDiagram
 | `environment_plan` / `environment_prepare` | 通过固定版本查询本机依赖。缺失或损坏时单独展示依赖列表、pnpm、网络源和本机目录。用户同意后携带对应计划 ID 执行，完成后重新读取运行状态 |
 | `workflow_run` | 校验项目和输入，创建运行，返回当前任务或阻塞原因。新建、继续同一项目必须区分 |
 | `workflow_recovery` | 缺包时使用原 `projectId`，只读检查当前范围内的项目路径、运行、修订和工作流来源。无任务正文、输入或安装权限 |
+| `project_recent` | 仅按用户要求列出当前连接范围内最近修改的项目摘要。按项目 ID 选定后重新核对状态，见[按近期修改找回项目](../2027-01-01-runwove-local/README.md#按近期修改找回项目) |
 | `workflow_status` / `workflow_resume` | 查询或恢复当前修订的待办项。用户反馈和审批显式绑定产物版本 |
 | `workflow_submit` | 工作台回交项目内相对路径和产物 ID，Local 校验文件和快照后返回待审修订号 |
 | `workflow_review` | 把用户的决定绑定到 `pending.id` 和 `pending.revision`。拒绝错版、过期或已改动的审批 |

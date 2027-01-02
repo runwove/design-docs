@@ -117,6 +117,7 @@
 | `pnpm dlx runwove doctor` | 检查工具环境、能力、授权、配置和文件完整性，区分当前阻塞与后续缺项 | 否 |
 | `runwove run local:<ref> --new-project 名称 --digest 摘要` | 在本机项目库创建并启动，返回项目路径。使用已核对的完整安装标识与摘要 | 否 |
 | `pnpm dlx runwove project create flash-share` | 在自选目录创建项目，首次运行时核对工作流绑定 | 否 |
+| `runwove project recent [数量]` | 只读查询本机项目库中有运行的最近项目，默认 5 项，最多 20 项。选定后按项目 ID 复核 | 否 |
 | `runwove project list 名称` | 按完整项目名或项目 ID 查找本机记录，核对可用目录 | 否 |
 | `runwove project index <目录>` | 重新登记用户指定的单个项目 | 否 |
 | `runwove project reindex` | 预览本机项目库缺少的索引记录，确认全部候选后加 `--allow <计划ID>` | 否 |
