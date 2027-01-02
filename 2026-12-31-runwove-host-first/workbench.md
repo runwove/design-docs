@@ -86,6 +86,12 @@ sequenceDiagram
 
 [CLI 操作](https://github.com/runwove/skills/blob/main/skills/runwove/references/local-cli.md)覆盖常规流程。用 `project list`、`status` 找回进度，`configure` 补普通参数，`submit` 回交产物。按需使用 `view` 时由命令固定本次修订并等待回执。
 
+**用户点名已安装工作流时**，先区分新建与续做。续做沿用项目固定的包和运行。新建按以下方式查找和核对。
+
+1. 用 `list [查找词] --json` 或 `workflow_search` 精确匹配标题、名称或名称加版本。比如「主题短文」可以找到 `field-notes@0.1.0`。列出同名包的作者声明、标识、版本和摘要，请用户选择。标题和作者不能证明来源，也不能作为权限依据。
+2. 列表只解析清单，不读取全部附件。清单缺失、无效或与安装位置不符时，按标识查找会返回 `unreadable`。用 `inspect local:名称@版本 --json` 或 `workflow_get` 完整校验所选包，对照 `workflow.digest`，依据清单确认输入、配置、权限与交付要求。阶段正文仍由当前任务提供。
+3. 新运行用 `run local:名称@版本 --digest <完整摘要>` 或 `workflow_run`。用户手动调用 CLI 时摘要可选，入口 Skill 在支持的版本上应传入。即使同名同版本重新安装，内容变化后也要重新核对。旧 CLI 仅提供未筛选的标识列表，以实际帮助为准。
+
 以下工具名适用于可选的 MCP 接入。用 `runwove mcp` 启动 stdio 服务。[工具和配置](https://github.com/runwove/runwove/blob/main/packages/mcp/README.md)与 [Skill 操作指引](https://github.com/runwove/skills/blob/main/skills/runwove/references/local-mcp.md)分别维护。当前默认范围是本机数据目录下 `projects/` 的直属已登记项目。启动时显式传 `--project` 可改为单一既有项目。宿主通过自己的文件能力创作，工具不开放任意路径读取、通用命令执行或在线订阅。
 
 | 操作 | 行为 |
