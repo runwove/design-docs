@@ -95,6 +95,10 @@ sequenceDiagram
 
 [CLI 操作](https://github.com/runwove/skills/blob/main/skills/runwove/references/local-cli.md)覆盖常规流程。用 `project list`、`status` 找回进度，`configure` 补普通参数，`submit` 回交产物。按需使用 `view` 时由命令固定本次修订并等待回执。
 
+**用户点名已订阅工作流时**，先核对登录来源和账号。支持 `--match` 的 CLI 可执行 `subscriptions --match 视频制作 --json`。只发送用户明确指定的完整标题、包名或名称加版本，任务描述、项目路径和会话内容留在本机。若 `nextOffset` 为 20，继续执行 `subscriptions --match 视频制作 20 --json`，直到末页。旧 CLI 或服务未确认查找条件时，使用无筛选的 `subscriptions` 逐页核对。
+
+查到多个候选时按作者、名称、版本和摘要请用户选择。不默认选最新版本。没有匹配的订阅时停止，不自动替换来源。选定后，只有来源、作者、名称、版本和摘要一致的本机安装才能复用。缺少安装时用 `install cloud:<版本ID>` 预览，另行确认。查询本地项目无需访问注册中心。
+
 **用户点名已安装工作流时**，先区分新建与续做。续做沿用项目固定的包和运行。新建按以下方式查找和核对。
 
 1. 用 `list [查找词] --json` 或 `workflow_search` 精确匹配标题、名称或名称加版本。比如「主题短文」可以找到 `field-notes@0.1.0`。列出同名包的注册中心来源、作者声明、版本和摘要，请用户选择。标题和作者不能证明来源，也不能作为权限依据。
